@@ -130,9 +130,10 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r scripts/requirements.txt
 .venv/bin/python scripts/verify_evidence.py
 .venv/bin/python scripts/analyze.py
+.venv/bin/python scripts/illustrations.py
 cd report && latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 ```
 
-`verify_evidence.py` checks run settings, record counts, load averages and every diagnostic outcome. `analyze.py` regenerates all tables, macros and figures in `report/generated/` from the raw JSON. See [results/README.md](results/README.md) for the evidence map and [report/BUILD.md](report/BUILD.md) for the report build.
+`verify_evidence.py` checks run settings, record counts, load averages and every diagnostic outcome. `analyze.py` regenerates all tables, macros and data figures in `report/generated/` from the raw JSON; `illustrations.py` draws the flowchart and the existence sketch. See [results/README.md](results/README.md) for the evidence map and [report/BUILD.md](report/BUILD.md) for the report build.
 
 Java formatting is checked during Maven validation; `./mvnw spotless:apply` repairs it.

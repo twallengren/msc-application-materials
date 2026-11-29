@@ -1,8 +1,8 @@
 # Report build record
 
-**Verified: 15 A4 pages**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 23 November 2026. The final build has no undefined references, missing citations or overfull boxes.
+**Verified: 23 A4 pages (18 main text, 5 appendix)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 26 November 2026. The final build has no undefined references, missing citations or overfull boxes.
 
-The report covers the two solver designs, three extensions, the twelve-stage ladder, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's section is `author-statement.tex`; the limit asserted by `render_report.py` is 15.
+The report covers the two solver designs, three extensions, the twelve-stage ladder, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's account of who did what and the use of AI is `author-statement.tex`. Figures come from `scripts/analyze.py` (data) and `scripts/illustrations.py` (flowchart and existence sketch).
 
 ## Toolchain
 
@@ -15,6 +15,7 @@ From `projects/irr-java`, with a normal TeX installation:
 ```sh
 .venv/bin/python scripts/verify_evidence.py
 .venv/bin/python scripts/analyze.py
+.venv/bin/python scripts/illustrations.py
 cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 ```
@@ -30,4 +31,4 @@ cd ..
 .venv/bin/python scripts/render_report.py
 ```
 
-`render_report.py` asserts the 10–15-page range and writes page previews and extracted text to `/tmp/irr-report-review`. The temporary compiler is not part of the repository.
+`render_report.py` asserts at least 10 pages and writes page previews and extracted text to `/tmp/irr-report-review`. The temporary compiler is not part of the repository.

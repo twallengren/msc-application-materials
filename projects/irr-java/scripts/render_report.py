@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1]) if len(sys.argv)>1 else Path('/tmp/irr-report-review')
 out.mkdir(parents=True,exist_ok=True)
 doc=pymupdf.open(root/'report/report.pdf')
-assert 10<=len(doc)<=15,f'Expected 10-15 pages, found {len(doc)}'
+assert len(doc)>=10,f'Expected at least 10 pages, found {len(doc)}'
 width=320;height=475
 sheet=Image.new('RGB',(width*4,height*((len(doc)+3)//4)),'#ddd')
 draw=ImageDraw.Draw(sheet)

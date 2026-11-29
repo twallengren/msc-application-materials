@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Stage & Time & $\times$ previous & $\times$ L0 & Roots/64 & Evaluations \\
+\midrule
+L0 Historical & 26.4 $\mu$s & --- & 1.00 & 64 & 5.5 \\
+L1 Primitive arrays & 23.4 $\mu$s & 1.13 & 1.13 & 64 & 5.5 \\
+L2 Analytic derivative & 23.2 $\mu$s & 1.01 & 1.14 & 64 & 5.5 \\
+L3 Exp in $\phi$ & 9.29 $\mu$s & 2.50 & 2.84 & 64 & 5.3 \\
+L4 Running product & 2.27 $\mu$s & 4.09 & 11.62 & 64 & 5.5 \\
+L5 Small powers & 2.21 $\mu$s & 1.03 & 11.97 & 64 & 5.5 \\
+L6 Analytic bounds & 2.23 $\mu$s & 0.99 & 11.84 & 64 & 5.5 \\
+L7 Newton first & 1.39 $\mu$s & 1.61 & 19.04 & 64 & 2.8 \\
+L8 Padé guess & 1.12 $\mu$s & 1.24 & 23.53 & 64 & 2.0 \\
+L9 Power table & 1.13 $\mu$s & 0.99 & 23.39 & 64 & 2.0 \\
+L10 Ungated guess & 1.11 $\mu$s & 1.02 & 23.79 & 64 & 2.0 \\
+L11 Log-form step & 1.11 $\mu$s & 1.00 & 23.76 & 64 & 2.0 \\
+\bottomrule
+\end{tabular}

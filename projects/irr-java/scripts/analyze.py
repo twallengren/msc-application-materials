@@ -36,8 +36,8 @@ SCALING_FILES={t:('smoke-scaling' if '--smoke' in sys.argv else f'scaling-t{t}')
 DIAG_ROWS=(7+2+3+2)*12*64
 STAGES=['HISTORICAL','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE','PHI_DIRECT','INCREMENTAL','SMALL_POWERS','ANALYTIC_BOUNDS','NEWTON_FIRST','OPTIMIZED',
         'POWER_TABLE','TRUSTED_GUESS','LOG_NEWTON']
-LABELS=['L0 Historical','L1 Primitive arrays','L2 Analytic derivative','L3 Phi, direct exp','L4 Incremental recurrence',
-        'L5 Small-power cases','L6 Analytic bounds','L7 Newton first','L8 Optimized','L9 Power table','L10 Ungated guess','L11 Log-form step']
+LABELS=['L0 Historical','L1 Primitive arrays','L2 Analytic derivative','L3 Exp in $\\phi$','L4 Running product',
+        'L5 Small powers','L6 Analytic bounds','L7 Newton first','L8 Padé guess','L9 Power table','L10 Ungated guess','L11 Log-form step']
 LAST='LOG_NEWTON'
 FAMILIES=['standard','wide','jcurve','signflips','extreme-positive','extreme-negative','dominance']
 CAMEL={'standard':'Standard','wide':'Wide','jcurve':'Jcurve','signflips':'Signflips','extreme-positive':'ExtremePositive',
@@ -434,6 +434,75 @@ ax.set_xticks(THREADS,[str(t) for t in THREADS]);ax.set_yticks(THREADS,[str(t) f
 ax.set_xlabel('Threads (8 cores, 16 hardware threads)');ax.set_ylabel('Throughput relative to one thread')
 ax.grid(alpha=.2);ax.set_axisbelow(True);ax.legend(frameon=False,fontsize=7)
 save(fig,'scaling')
+
+# ---------- 9b. condensed tables and charts for the report body (mean-only; the full tables are unchanged) ----------
+def sig3(x):
+    """x with three significant figures, no trailing exponent."""
+    d=max(0,2-int(math.floor(math.log10(abs(x))))) if x else 0
+    return f'{x:.{d}f}'
+def t3(r):
+    ns=r['ns']
+    return f'{sig3(ns)} ns' if ns<1e3 else f'{sig3(ns/1e3)} $\\mu$s' if ns<1e6 else f'{sig3(ns/1e6)} ms'
+if not SMOKE:
+    for family in ('standard','wide','extreme-positive','extreme-negative'):
+        rs=[lad('prepared',family,s) for s in STAGES];flags=[all_roots(r) for r in rs];body=[]
+        for i,(r,label) in enumerate(zip(rs,LABELS)):
+            cs=rows_for(r)
+            prev=f'{rs[i-1]["ns"]/r["ns"]:.2f}' if i and flags[i] and flags[i-1] else '---'
+            first=f'{rs[0]["ns"]/r["ns"]:.2f}' if i and flags[i] and flags[0] else ('1.00' if not i and flags[0] else '---')
+            body.append(f"{label} & {t3(r)} & {prev} & {first} & {roots(cs)} & {mean(cs,'values')+mean(cs,'derivatives'):.1f}")
+        table(f'ladder-{family}-short.tex','lrrrrr',r'Stage & Time & $\times$ previous & $\times$ L0 & Roots/64 & Evaluations',body)
+    body=[f"{label} & "+' & '.join(t3(lad('prepared','standard',stage,frequency=f)) for f,_ in SCHEDULES) for stage,label in zip(STAGES,LABELS)]
+    table('ladder-schedule-short.tex','lrrrr','Stage & Daily & Weekly & Monthly & Irregular',body)
+    body=[]
+    for family in ('standard','wide'):
+        for f,label in SCHEDULES:
+            if f not in ('DAILY','IRREGULAR'):continue
+            cells=[];agree=[]
+            for solver in LIB_SOLVERS:
+                key=('NORMALIZED',family,f,solver)
+                if have('LibraryBench.solve',**libkey(*key)):cells.append(t3(libr(*key)));agree.append(str(lib_agreeing(*key)))
+                else:cells.append('---');agree.append('---')
+            body.append(f"{fam(family).capitalize()}, {label.lower()} & "+' & '.join(cells)+' & '+'/'.join(agree))
+    table('library-short.tex','lrrrrrrr',r'Class, schedule & Historical & Extended, dated & Extended, prepared & XIRR & POI IRR & POI IRR, guess 0 & Agreeing roots/64 (same order)',body)
+
+    # Chart colours: dark for the designed stages, lighter for the extensions; distinguishable in greyscale.
+    MECH=['Historical','Primitive arrays','Analytic derivative','Exp in $\\phi$','Running product','Small powers','Analytic bounds','Newton first',
+          'Padé guess','Power table','Ungated guess','Log-form step']
+    fig,axes=plt.subplots(1,2,figsize=(6.3,3.5),sharex=True)
+    series=[('Daily schedule',{}),('Irregular schedule',{'frequency':'IRREGULAR'})]
+    vals=[[lad('prepared','standard',s,**over)['ns']/1000 for s in STAGES] for _,over in series]
+    lo=min(min(v) for v in vals)/1.6;hi=max(max(v) for v in vals)
+    for ax,(title,_),v in zip(axes,series,vals):
+        ys=list(range(12))
+        ax.barh(ys,[x-lo for x in v],left=lo,height=.68,color=[HUE if i<9 else '#9cc7d6' for i in ys],edgecolor=[HUE]*12,linewidth=.5)
+        for i,x in enumerate(v):
+            if i:
+                q=v[i-1]/x;t=f'×{q:.1f}' if q>=1 or round(1/q,1)==1.0 else f'÷{1/q:.1f}'
+                if q<1 and round(1/q,1)==1.0:t='×1.0'
+                ax.text(x*1.12,i,t,va='center',fontsize=7)
+        ax.set_xscale('log');ax.set_xlim(lo,hi*3.2);ax.set_ylim(11.6,-.6)
+        ax.set_yticks(ys,[f'L{i} {m}' for i,m in enumerate(MECH)],fontsize=7)
+        ax.axhline(8.5,color='0.5',lw=.6,ls=':');ax.set_title(title,fontsize=9)
+        ax.set_xlabel(r'$\mu$s per solve (log scale)',fontsize=8);ax.tick_params(axis='x',labelsize=7)
+        ax.grid(axis='x',alpha=.2,which='major');ax.set_axisbelow(True)
+    save(fig,'ladder-steps')
+
+    KLAB={'OLD_POW_VALUE':'Hist. pow, value','OLD_AUTODIFF':'Hist. autodiff','ARRAY_POW_VALUE':'Pow, value (arrays)','ARRAY_ANALYTIC_BOTH':'Pow, value+deriv. (arrays)',
+          'PHI_DIRECT_VALUE':'Phi direct, value','PHI_DIRECT_BOTH':'Phi direct, value+deriv.','PHI_GENERIC_VALUE':'Phi incr., generic powers',
+          'PHI_INCREMENTAL_VALUE':'Phi incr., small powers','PHI_INCREMENTAL_BOTH':'Phi incr., small powers, +deriv.',
+          'PHI_TABLE_VALUE':'Phi incr., table, value','PHI_TABLE_BOTH':'Phi incr., table, +deriv.','PHI_TABLE_LOG':'Log form, table, +deriv.'}
+    shades4=['#0b3a4a','#3f93ad','#9cc7d6','#e3eef2']
+    fig,ax=plt.subplots(figsize=(6.3,6.6))
+    bh=.2
+    for j,(f,label) in enumerate(SCHEDULES):
+        ys=[i+(j-1.5)*bh for i in range(len(CALLS))]
+        ax.barh(ys,[kern(c,frequency=f)['ns']-100 for c in CALLS],left=100,height=bh,color=shades4[j],edgecolor=HUE,linewidth=.4,label=label)
+    ax.set_xscale('log');ax.set_xlim(100,2e5);ax.set_ylim(len(CALLS)-.5,-.5)
+    ax.set_yticks(range(len(CALLS)),[KLAB[c] for c in CALLS],fontsize=7.5)
+    ax.set_xlabel('ns per evaluation (log scale)');ax.grid(axis='x',alpha=.2,which='major');ax.set_axisbelow(True)
+    ax.legend(frameon=False,fontsize=8,loc='lower right',title='Schedule',title_fontsize=8)
+    save(fig,'kernel-schedule')
 
 # ---------- 10. metrics, measurements.csv, summary.json ----------
 NUMBER={1:'One',2:'Two',4:'Four',8:'Eight',16:'Sixteen'}

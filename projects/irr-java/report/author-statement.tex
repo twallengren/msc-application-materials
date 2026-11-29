@@ -1,29 +1,42 @@
-% Author's statement. This file is yours; report.tex includes it as Section 1.
+% Author's statement: who did what, and the use of AI. report.tex includes it in the
+% closing section, after Provenance.
 % Keep the confidentiality rules: no employer or product names, no colleague names,
 % no ticket numbers, no internal identifiers, no dates that identify the original work.
-\providecommand{\todo}[1]{\textcolor{red!60!black}{\itshape [To write: #1]}}
 
-\section{Motivation and contribution}\label{sec:author}
-
-\subsection{Why this problem}
-The period IRR is one of the most heavily used calculations in the system I work on. When that system was profiled, IRR was among the largest costs, and it could not be reduced by storing partial results. Net present value is additive: the NPV function of a portfolio is the sum of the NPV functions of its positions, so it can be assembled from stored pieces. The rate is not. It is the root of that sum, and no combination of the pieces' rates gives it. I therefore looked for ways to make the solve itself cheaper. The rate here is per period because that is what the solver computes; annualizing is a separate closed-form step applied afterwards.
-
-\subsection{What I did}
-My role is product manager, not engineer. I kept a small coding environment of my own and tested ideas there as they came.
-
-My first idea was wrong. Since NPV is additive, I tried to split the evaluation across machines and combine partial results. Working it through showed that combining them needs more multiplications than the plain sum, and that the iteration still has to revisit every term at every step, so nothing is gained.
-
-The ideas that worked came in this order. The logarithmic coordinate was first: it removes the singularity at $-100\%$ and replaces \code{pow} with the cheaper \code{exp}. Next I noticed that a change of variable only rescales time. Annualizing is one such change; choosing one day as the unit is another, and it makes every exponent an integer. Every discount factor is then an integer power of the single number $e^{-\phi/D}$, so one \code{exp} call serves the whole schedule, and each factor is the previous one multiplied by a small power. This suited a real constraint: each solve runs on one thread, with no practical way to parallelize inside it. I put Newton before Brent because it converges faster near a root.
-
-The reverse path for negative $\phi$, the written-out small powers, and the analytic bounds with the existence analysis were also mine. I used an AI assistant during that work and no longer remember the origin of every refinement; as far as I recall, the Pad\'e guess was the assistant's suggestion. I tested each piece before keeping it.
-
-The hardest part was knowing when to stop. There is always another refinement, and at some point the organization needs to move on.
-
-\subsection{What this study adds to the original work}
-The original work stopped at stage L8. Rebuilding it one stage at a time, with measurements per stage and per class of input, exposed two weaknesses I had not seen: irregular gaps and far-negative roots. An AI-assisted review of the first draft proposed a power table for the first and running Brent first for the second. I took the table and extended it to every schedule that is not daily. I rejected Brent first, because the solver cannot tell from the cashflows that a root is far away, and proposed instead to trust the Pad\'e guess whatever the search direction. The measurements then showed that my proposal fixed the sign-change case but not the far-negative roots: the guess was not the cause. The assistant proposed the log-form step (L11), which I reviewed and kept. The gap-order experiment and the thread-scaling measurement were also the assistant's proposals, made to replace an explanation I had accepted without evidence and to add a parallel measurement. The lesson I take from this is that two explanations I would have written down as fact, mine about the guess and the earlier one about branches, needed an experiment, and one of them was false.
-
-\subsection{Related work}
-I did not work from the literature, and this report has no survey. Brent's method is used as published \cite{brent}. The analytic bounds and the Pad\'e guess were derived for this problem; I have not checked whether they appear elsewhere, and I make no claim that they are new. I am not aware of an open IRR implementation that combines these techniques, but I have not searched systematically, and proprietary solvers cannot be inspected. Section~\ref{sec:libraries} times this solver against two open-source implementations.
+\subsection{Who did what}
+I am a product manager who came to the role from engineering, and I did the original work in a small coding environment of my own, testing ideas as they came. I used an AI assistant during that work and no longer remember the origin of every refinement; Table~\ref{tab:credit} records my best account. In this study, the AI assistant reviewed the first measurements and proposed changes, some of which I took, extended or rejected.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.2\linewidth}p{0.45\linewidth}@{}}
+\toprule
+Idea & Origin & Outcome \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Original work (L1 to L8)}}\\
+Splitting the evaluation across machines & me & Rejected by me: combining costs more than the sum, and every step still visits every term \\
+Logarithmic coordinate $\phi$ & me & Kept (L3) \\
+Integer days, one \code{exp} per schedule & me & Kept (L4) \\
+Reverse path for $\phi<0$ & me & Kept (L4) \\
+Written-out small powers & me & Kept (L5) \\
+Analytic bounds and existence analysis & me & Kept (L6) \\
+Newton before Brent & me & Kept (L7) \\
+Pad\'e guess & AI assistant, as far as I recall & Kept (L8) \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{This study}}\\
+Power table & AI review & Extended by me to every schedule that is not daily (L9) \\
+Brent first for far-negative roots & AI review & Rejected by me: the solver cannot tell from the cashflows that a root is far away \\
+Ungated guess & me & Kept (L10); fixed the signflips case, not the far-negative one \\
+Log-form step & AI assistant & Reviewed and kept by me (L11) \\
+Gap-order experiment & AI assistant & Kept; confirmed my branch explanation \\
+Thread scaling & AI assistant & Kept \\
+Comparison with open-source libraries & me & Kept; fairness of the comparison reviewed by a second AI model \\
+\bottomrule
+\end{tabular}
+\caption{Origin of the ideas in this report.}
+\label{tab:credit}
+\end{table}
 
 \subsection{Use of AI assistance}
-AI tools were used heavily, and I consider directing and checking them part of the work. The core optimizations of the original work are mine, with the exception named above. This repository's reconstruction of both solvers, the benchmark harness, the analysis scripts and most of the report text were produced with an AI coding assistant under my direction. I decided what to build, rejected proposals I judged wrong, and required every claim to rest on a retained measurement. All measurements were run on my machine, and every number in the report is regenerated from the retained raw output.
+AI tools were used heavily, and I consider directing and checking them part of the work. This repository's reconstruction of both solvers, the benchmark harness, the analysis scripts and much of this report's text were produced with an AI coding assistant under my direction. I decided what to build, rejected proposals I judged wrong, and required every claim to rest on a retained measurement. All measurements were run on my machine, and every number in the report is regenerated from the retained raw output.
+
+\subsection{Related work}
+I did not work from the literature, and this report has no survey. Brent's method is used as published \cite{brent}. The analytic bounds and the Pad\'e guess were derived for this problem, but I make no claim that they are new: the Pad\'e guess equals one step of Halley's method from zero, and I have not checked whether the bounds appear elsewhere. I am not aware of an open IRR implementation that combines these techniques, but I have not searched systematically, and proprietary solvers cannot be inspected. Section~\ref{sec:libraries} compares this solver with two open-source implementations.
