@@ -98,11 +98,11 @@
     <h2>Understanding IRR performance in Java</h2>
     <p class="subtitle">From a historical solver to an optimized one, one change at a time</p>
 
-    <p>Internal rate of return is the root of a sum of discounted cashflows. This study rebuilds two period-IRR solvers in Java 21: a historical one (boxed pairs, one <code>Math.pow</code> per cashflow, Brent's method with a Newton fallback) and an optimized one (primitive arrays, a logarithmic coordinate with a multiplicative recurrence, analytic bounds that prove whether a root exists, Newton first from a rational guess). Twelve cumulative stages connect and extend them, and each stage is timed with JMH on seven classes of input.</p>
+    <p>Internal rate of return is the root of a sum of discounted cashflows. This study rebuilds two period-IRR solvers in Java 21: a historical one (boxed pairs, one <code>Math.pow</code> per cashflow, Brent's method with a Newton fallback) and an optimized one (primitive arrays, a logarithmic coordinate with a multiplicative recurrence, analytic bounds that prove whether a root exists, Newton first from a rational guess, a logarithmic step far from zero). Eleven cumulative changes connect them, and each stage is timed with JMH on seven classes of input.</p>
 
     <h3>Results</h3>
     <table>
-      <thead><tr><th>Measurement (256 daily flows unless stated)</th><th class="num">Historical</th><th class="num">Extended</th><th class="num">Ratio</th></tr></thead>
+      <thead><tr><th>Measurement (256 daily flows unless stated)</th><th class="num">Historical</th><th class="num">Optimized</th><th class="num">Ratio</th></tr></thead>
       <tbody>
         <tr><td>One NPV value and derivative, 365 flows</td><td class="num">55.7 µs</td><td class="num">0.46 µs</td><td class="num">121×</td></tr>
         <tr><td>Solve, prepared input</td><td class="num">26.4 µs</td><td class="num">1.11 µs</td><td class="num">23.8×</td></tr>
@@ -112,8 +112,9 @@
     </table>
     <ul class="facts">
       <li>Where the root lies outside the historical search bracket, the historical solver returns 48 of 64 roots above it and none below it. The optimized solver returns all of them.</li>
-      <li>The measurements exposed two weaknesses of the optimized design. An experiment that reorders the same gaps attributes about two thirds of the irregular-gap cost to unpredictable branches; a branch-free power table removes it. A logarithmic form of the Newton step cuts far-negative roots from 43 evaluations to 5.</li>
-      <li>On 16 hardware threads the extended solver reaches 11.7 million solves per second. It is 8 to 12 times faster than an open-source XIRR library on dated input, and Apache POI's periodic IRR, given a good guess, is faster when dates must be digested.</li>
+      <li>Where no rate exists, the optimized solver proves it in 17 ns; the historical solver fails after 2.7 ms. A logarithmic form of the Newton step finds rates close to −100% in about five evaluations.</li>
+      <li>An experiment that reorders the same payment gaps attributes about two thirds of the cost of integer powers on irregular schedules to unpredictable branches; a branch-free power table removes it.</li>
+      <li>On 16 hardware threads the optimized solver reaches 11.7 million solves per second. It is 8 to 12 times faster than an open-source XIRR library on dated input, and Apache POI's periodic IRR, given a good guess, is faster when dates must be digested.</li>
     </ul>
 
     <ul class="links">

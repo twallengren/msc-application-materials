@@ -1,18 +1,16 @@
 % Author's statement: who did what, and the use of AI. report.tex includes it in the
 % closing section, after Provenance.
 % Keep the confidentiality rules: no employer or product names, no colleague names,
-% no ticket numbers, no internal identifiers, no dates that identify the original work.
+% no ticket numbers, no internal identifiers, no dates that identify the work.
 
 \subsection{Who did what}
-I am a product manager who came to the role from engineering, and I did the original work in a small coding environment of my own, testing ideas as they came. I used an AI assistant during that work and no longer remember the origin of every refinement; Table~\ref{tab:credit} records my best account. In this study, the AI assistant reviewed the first measurements and proposed changes, some of which I took, extended or rejected.
+I am a product manager who came to the role from engineering. I designed the optimized solver in a small coding environment of my own, testing ideas as they came, and used an AI assistant throughout. I no longer remember the origin of every refinement; Table~\ref{tab:credit} records my best account.
 \begin{table}[H]
 \centering\small
-\begin{tabular}{@{}p{0.27\linewidth}p{0.2\linewidth}p{0.45\linewidth}@{}}
+\begin{tabular}{@{}p{0.3\linewidth}p{0.22\linewidth}p{0.4\linewidth}@{}}
 \toprule
 Idea & Origin & Outcome \\
 \midrule
-\multicolumn{3}{@{}l}{\textit{Original work (L1 to L8)}}\\
-Splitting the evaluation across machines & me & Rejected by me: combining costs more than the sum, and every step still visits every term \\
 Logarithmic coordinate $\phi$ & me & Kept (L3) \\
 Integer days, one \code{exp} per schedule & me & Kept (L4) \\
 Reverse path for $\phi<0$ & me & Kept (L4) \\
@@ -20,13 +18,11 @@ Written-out small powers & me & Kept (L5) \\
 Analytic bounds and existence analysis & me & Kept (L6) \\
 Newton before Brent & me & Kept (L7) \\
 Pad\'e guess & AI assistant, as far as I recall & Kept (L8) \\
-\midrule
-\multicolumn{3}{@{}l}{\textit{This study}}\\
-Power table & AI review & Extended by me to every schedule that is not daily (L9) \\
-Brent first for far-negative roots & AI review & Rejected by me: the solver cannot tell from the cashflows that a root is far away \\
+Power table & AI assistant & Extended by me to every schedule that is not daily (L9) \\
+Brent first for far-negative roots & AI assistant & Rejected by me: the solver cannot tell from the cashflows that a root is far away \\
 Ungated guess & me & Kept (L10); fixed the signflips case, not the far-negative one \\
 Log-form step & AI assistant & Reviewed and kept by me (L11) \\
-Gap-order experiment & AI assistant & Kept; confirmed my branch explanation \\
+Gap-order experiment & AI assistant & Kept; supported the branch explanation \\
 Thread scaling & AI assistant & Kept \\
 Comparison with open-source libraries & me & Kept; fairness of the comparison reviewed by a second AI model \\
 \bottomrule

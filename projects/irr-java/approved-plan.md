@@ -34,7 +34,7 @@ Terminal cases, identical for both solvers and decided before any search:
 
 ## 3. Historical solver
 
-Package `org.example.irr.historical`. Its data layout and arithmetic are deliberately those of the original design.
+Package `org.example.irr.historical`. Its data layout and arithmetic are deliberately those of the solver it reproduces.
 
 ### 3.1 NPV function
 
@@ -84,7 +84,7 @@ Constants: tolerance `1e-6`, `200` evaluations, results rounded down to 6 decima
 
 Both Brent and Newton stop at 200. There is no residual acceptance, no analytic bracket, no compensated summation and no early proof that a root is absent.
 
-## 4. Optimized solver
+## 4. Optimized solver: core (through L8)
 
 Package `org.example.irr`.
 
@@ -176,7 +176,7 @@ phiLower = -(D / g_l) * log(S_l / |lastFlow|)         (0 if S_l <= |lastFlow|)
 
 ## 5. Optimization ladder
 
-`Irr.Stage` exposes twelve cumulative stages. Each changes one thing relative to the stage before it. L0 to L8 reconstruct the original work; `SolverStrategy.HISTORICAL` and `SolverStrategy.REVISED` are L0 and L8. L9 to L11 are extensions made in this study (section 5.1); `SolverStrategy.EXTENDED` is L11.
+`Irr.Stage` exposes twelve cumulative stages. Each changes one thing relative to the stage before it. L0 is the historical solver and L11 the optimized solver; section 4 specifies the optimized solver's core, as reached at L8, and section 5.1 the last three stages. `SolverStrategy.HISTORICAL` is L0, `SolverStrategy.REVISED` is L8 and `SolverStrategy.EXTENDED` is L11 (the optimized solver).
 
 | Stage | Change from the previous stage |
 |---|---|
@@ -189,13 +189,13 @@ phiLower = -(D / g_l) * log(S_l / |lastFlow|)         (0 if S_l <= |lastFlow|)
 | L6 `ANALYTIC_BOUNDS` | Existence analysis; Brent on the analytic bracket, started at the mapped Dietz guess or the midpoint when that is outside; ZERO and NO_SOLUTION directives. Without a guarantee Brent is skipped and Commons Newton runs alone |
 | L7 `NEWTON_FIRST` | Plans of section 4.5 with the guess waterfall minus Padé. Bundled: the guarded step-converging Newton replaces Commons Newton, with the direction gate; Brent starts from the waterfall guess and an exhausted Brent budget becomes a failure; the unguaranteed plan starts from the linear guess |
 | L8 `OPTIMIZED` | Padé(1,1) guess waterfall: section 4 exactly |
-| L9 `POWER_TABLE` | Extension: integer powers from a table built once per evaluation |
-| L10 `TRUSTED_GUESS` | Extension: the Padé guess and the Newton root are used whatever the search direction |
-| L11 `LOG_NEWTON` | Extension: a Newton step that leaves the analytic bounds is replaced by steps on log(P/N) |
+| L9 `POWER_TABLE` | Integer powers from a table built once per evaluation |
+| L10 `TRUSTED_GUESS` | The Padé guess and the Newton root are used whatever the search direction |
+| L11 `LOG_NEWTON` | A Newton step that leaves the analytic bounds is replaced by steps on log(P/N) |
 
-### 5.1 Extensions
+### 5.1 Stages L9 to L11
 
-These respond to three weaknesses the first full measurement of L0 to L8 exposed. They are not part of the original work.
+Each addresses a cost or failure measurable at L8.
 
 **Power table (L9).** With `c = exp(-phi/D)` (or `exp(phi/D)` on the reverse path), the evaluator fills `p[g] = c^g` for `g = 0 .. limit` once per evaluation, by `p[g] = p[g/2]^2` (times `c` for odd `g`), and each flow then costs one lookup and one multiplication: `K *= p[gap]`. `limit = min(maxGap, 256, 4n)`; a larger gap falls back to `intPower`. The digest records `maxGap`. When every gap is at most one day there is nothing to tabulate and the L8 evaluator is used. The table is scratch space allocated once per solve. Reason: on irregular gaps the data-dependent branches of `intPower` made the recurrence slower than one `exp` per flow.
 
@@ -234,10 +234,10 @@ Three layers and a scaling measurement, each on identical inputs within a compar
 
 1. **Kernel: one NPV evaluation.** Historical `Math.pow` value; historical automatic differentiation; phi direct; phi incremental; power table; log form; value-only and value-plus-derivative. Daily schedules with n = 100, 365, 1,000, 3,650, 10,000, plus weekly, monthly and irregular schedules. A gap-order experiment times the same calls on a fixed 37-day gap, on irregular gaps in ascending order, and on the same gaps in random order, to separate the arithmetic of an integer power from the predictability of its branches.
 2. **Preparation.** Three-pass boxed preparation against the single-pass digest.
-3. **Solve.** All twelve stages per input class on prepared input, with evaluation counts per solve; the historical, optimized (L8) and extended (L11) ends also on dated input (preparation included).
-4. **Thread scaling.** Throughput of independent solves on 1, 2, 4, 8 and 16 threads, each thread with its own prepared inputs, for the historical and extended ends.
+3. **Solve.** All twelve stages per input class on prepared input, with evaluation counts per solve; L0, L8 and L11 also on dated input (preparation included).
+4. **Thread scaling.** Throughput of independent solves on 1, 2, 4, 8 and 16 threads, each thread with its own prepared inputs, for the historical (L0) and optimized (L11) solvers.
 
-Accuracy tables accompany the timings: agreement between historical roots and those of L8 and of L11, and outcomes where they differ.
+Accuracy tables accompany the timings: agreement between historical and optimized (L11) roots, and outcomes where they differ.
 
 Rules:
 

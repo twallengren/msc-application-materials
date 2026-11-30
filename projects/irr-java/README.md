@@ -1,6 +1,6 @@
 # Java IRR case study
 
-Two period-IRR solvers in Java 21, the eight cumulative changes that connect them, three further changes prompted by the first measurements, JMH benchmarks in three layers plus thread scaling, and a [technical report](report/report.pdf) ([LaTeX source](report/report.tex)). The [specification](approved-plan.md) fixes both designs and the measurement rules.
+Two period-IRR solvers in Java 21, a historical one and an optimized one, the eleven cumulative changes that connect them, JMH benchmarks in three layers plus thread scaling, and a [technical report](report/report.pdf) ([LaTeX source](report/report.tex)). The [specification](approved-plan.md) fixes both designs and the measurement rules.
 
 ## Build and run
 
@@ -34,13 +34,11 @@ Flows must be in non-decreasing date order. Zero amounts are skipped. Rates cove
 
 **Historical** (`org.example.irr.historical`). Three passes over `LocalDate` flows build a boxed list of `(amount, time)` pairs. NPV is `sum(C * Math.pow(1 + r, -t))`. The cascade is Commons Math Brent (tolerance `1e-6`, 200 evaluations, Dietz guess, result rounded down to six decimals) on `[0, 1000]` or `[-0.999, 0]`; then Commons Newton from 10% with automatic differentiation (200 evaluations); then a −100% fallback; then Brent in `x = 1/(1+r)`.
 
-**Optimized** (`org.example.irr`). One pass builds primitive arrays on integer days. NPV is evaluated in `phi = log(1 + r)` by a multiplicative recurrence over day gaps (at most two `exp` calls per evaluation, FMA accumulation, written-out integer powers up to 7, a reverse walk for negative phi). An existence analysis derives analytic bounds and decides between zero, no solution, or a search direction. With a guaranteed root, Newton runs from a Padé-first guess waterfall for at most 30 iterations, then Brent on the analytic bracket; otherwise Newton runs alone for at most 200.
-
-**Extended** (stages L9 to L11, not part of the original design). A per-evaluation power table replaces the branching integer powers; the Padé guess and Newton's root are used whatever the search direction; and a Newton step that lands beyond the analytic bounds is replaced by Newton steps on `log(P/N)`, where `P` and `N` are the discounted sums of the positive and negative amounts.
+**Optimized** (`org.example.irr`). One pass builds primitive arrays on integer days. NPV is evaluated in `phi = log(1 + r)` by a multiplicative recurrence over day gaps: at most two `exp` calls per evaluation, FMA accumulation, a reverse walk for negative phi, and integer powers from a table built once per evaluation (written-out powers on daily schedules). An existence analysis derives analytic bounds and decides between zero, no solution, or a search direction. With a guaranteed root, Newton runs from a Padé-first guess waterfall for at most 30 iterations, then Brent on the analytic bracket; otherwise Newton runs alone for at most 200. A Newton step that lands beyond the analytic bounds is replaced by Newton steps on `log(P/N)`, where `P` and `N` are the discounted sums of the positive and negative amounts.
 
 ## The ladder
 
-`Irr.solve(flows, Irr.Stage.X)` runs any of twelve cumulative stages. `SolverStrategy.HISTORICAL`, `REVISED` and `EXTENDED` select L0, L8 and L11.
+`Irr.solve(flows, Irr.Stage.X)` runs any of twelve cumulative stages. `SolverStrategy.HISTORICAL` selects the historical solver (L0) and `SolverStrategy.EXTENDED` the optimized one (L11). Code identifiers are as in the source and raw data; the report uses only the stage numbers.
 
 | Stage | Change from the previous stage |
 |---|---|
@@ -63,39 +61,33 @@ Side effects bundled into L3, L4, L6 and L7 are listed in the specification and 
 
 Measured on one machine (Intel Xeon W-2140B, 8 cores, JDK 21.0.9), 256 daily flows unless stated. Full tables, confidence intervals and limitations are in the report.
 
-| Layer | Historical | Optimized (L8) | Ratio |
+| Layer | Historical (L0) | Optimized (L11) | Ratio |
 |---|---|---|---|
 | One NPV value, 365 daily flows | 6.46 µs | 0.379 µs | 17.1× |
 | One NPV value and derivative, 365 daily flows | 55.7 µs (automatic differentiation) | 0.461 µs | 121× |
 | Preparation | 9.97 µs | 3.71 µs | 2.7× |
-| Solve, prepared, `standard` | 26.4 µs | 1.12 µs | 23.5× |
-| Solve, prepared, `wide` | 70.2 µs | 1.45 µs | 48.3× |
-| Solve, prepared, `signflips` | 49.1 µs | 1.42 µs | 34.7× |
+| Solve, prepared, `standard` | 26.4 µs | 1.11 µs | 23.8× |
+| Solve, prepared, `wide` | 70.2 µs | 1.44 µs | 48.6× |
+| Solve, prepared, `signflips` | 49.1 µs | 1.26 µs | 39.0× |
+| Solve, prepared, `standard`, irregular gaps | 26.1 µs | 1.23 µs | 21.2× |
 | Solve, dated (preparation included), `standard` | 34.4 µs | 5.04 µs | 6.8× |
 
 Where outcomes change, no ratio is quoted:
 
 - `extreme-positive` (root above the historical bracket): historical returns 48 of 64 roots at 2.5 ms each; optimized returns 64 at 3.2 µs.
-- `extreme-negative` (root below the bracket): historical returns its −100% fallback for all 64 after 2.6 ms; optimized returns 64 roots at 16.0 µs.
+- `extreme-negative` (root below the bracket): historical returns its −100% fallback for all 64 after 2.6 ms; optimized returns 64 roots at 2.7 µs in about five evaluations.
 - `dominance` (no root): historical fails after 2.7 ms; optimized proves there is no solution in 17 ns.
 
-Two weaknesses of the optimized design were measured, explained and then addressed by the extensions:
+Further results:
 
-| | Optimized (L8) | Extended (L11) |
-|---|---|---|
-| Solve, `standard`, monthly gaps | 2.50 µs (10.0×) | 1.18 µs (21.3×) |
-| Solve, `standard`, irregular gaps | 9.86 µs (2.7×) | 1.23 µs (21.2×) |
-| Solve, `extreme-negative` | 16.0 µs, 43 evaluations | 2.69 µs, 5 evaluations |
-| `signflips` roots agreeing with historical | 63 of 64 | 64 of 64 |
-
-- **Irregular gaps.** The same gaps cost 1.4 µs per evaluation in ascending order and 4.3 µs in random order, so about two thirds of the cost is unpredictable branching in the integer power. The power table takes 0.31 µs in either order. Hardware counters were not read.
-- **Far-negative roots.** Newton's first step overshoots by orders of magnitude and uses all 30 iterations before Brent runs. The log-form step detects the overshoot from the analytic bound and converges in about five evaluations.
-- **Threads.** Independent solves on 16 hardware threads reach 11.7 million per second for the extended solver (13.1× one thread) and 0.36 million for the historical one (8.8×).
+- **Irregular gaps.** The same gaps cost 1.4 µs per evaluation in ascending order and 4.3 µs in random order, so about two thirds of the cost of written-out integer powers is unpredictable branching. The power table takes 0.31 µs in either order. Hardware counters were not read.
+- **Far-negative roots.** Newton's first step on the NPV overshoots by orders of magnitude and uses all 30 iterations before Brent runs (43 evaluations). The log-form step detects the overshoot from the analytic bound and converges in about five.
+- **Threads.** Independent solves on 16 hardware threads reach 11.7 million per second for the optimized solver (13.1× one thread) and 0.36 million for the historical one (8.8×).
 
 Against two open-source libraries (normalized amounts, default settings):
 
-- `org.decampo:xirr` takes 41–69 µs; the extended solver is 7.9× to 11.9× faster on dated input. On raw amounts spanning 1e-6 to 1e6 its absolute tolerance makes 2 of 64 irregular inputs per class fail after 10,000 iterations.
-- Apache POI `Irr` (daily schedule only, prebuilt array) takes 39–96 µs with its default guess and 2.9 µs from a zero guess. That is faster than the extended solver on dated input (5.1 µs, of which 3.9 µs is the digest) and 2.7× slower than the extended solver on prepared input (1.1 µs).
+- `org.decampo:xirr` takes 41–69 µs; the optimized solver is 7.9× to 11.9× faster on dated input. On raw amounts spanning 1e-6 to 1e6 its absolute tolerance makes 2 of 64 irregular inputs per class fail after 10,000 iterations.
+- Apache POI `Irr` (daily schedule only, prebuilt array) takes 39–96 µs with its default guess and 2.9 µs from a zero guess. That is faster than the optimized solver on dated input (5.1 µs, of which 3.9 µs is the digest) and 2.7× slower than the optimized solver on prepared input (1.1 µs).
 
 ## Input classes
 

@@ -12,10 +12,10 @@ Every full configuration uses three forks, five one-second warmups, five one-sec
 | `prep.json` | preparation | 8 | Three-pass boxed preparation and single-pass digest × four schedules. |
 | `ladder.json` | solve | 84 | Twelve stages × seven input classes, prepared input. |
 | `ladder-schedule.json` | solve | 36 | Twelve stages, `standard`, weekly / monthly / irregular. |
-| `overall-dated.json` | solve | 21 | Historical, optimized (L8) and extended (L11) on dated input (preparation timed), seven classes. |
+| `overall-dated.json` | solve | 21 | Stages L0, L8 and L11 on dated input (preparation timed), seven classes. |
 | `overall-seeds.json` | solve | 6 | The same three stages, `standard`, two further seeds. |
 | `overall-size.json` | solve | 6 | The same three stages, `standard`, n = 16 and 4,096. |
-| `scaling-t1.json` … `scaling-t16.json` | throughput | 4 each | Historical and extended, `standard` and `wide`, on 1, 2, 4, 8 and 16 threads; solves per second. |
+| `scaling-t1.json` … `scaling-t16.json` | throughput | 4 each | Historical (L0) and optimized (L11), `standard` and `wide`, on 1, 2, 4, 8 and 16 threads; solves per second. |
 | `library-daily.json`, `library-irregular.json` | solve | 24, 12 | L0, L11 (dated; prepared on daily) against `org.decampo:xirr` and Apache POI `Irr`, `standard` and `wide`, normalized and raw amounts. Measured in a separate run (`scripts/study.sh library`) with its own jar; see its metadata. |
 | `library-diagnostics.csv` | solve | 2,304 rows | Untimed outcomes of the library group: status, phi, residual, distance from the L11 root, XIRR iteration count. |
 | `diagnostics.csv` | all | 10,752 rows | Untimed per-input outcomes for every timed solver configuration: status, path, evaluation counts, phi, rate, independent residual. |
@@ -30,7 +30,7 @@ Each `.json` has a `.log` (JMH console output) and a `.metadata.json` beside it.
 
 - A ratio between two solvers or stages is a speedup only when both returned a root for all 64 inputs. Otherwise the tables state the change of outcome.
 - On `extreme-positive` the historical solver returns 48 of 64 roots; on `extreme-negative` it returns its −100% fallback for all 64; on `dominance` it fails and only stages from `ANALYTIC_BOUNDS` on report that no solution exists.
-- On `signflips` roots are not unique: one of 64 inputs gets different roots from the historical and optimized (L8) solvers; from L10 on all 64 agree.
+- On `signflips` roots are not unique: up to L9 one of 64 inputs gets a different root from the historical solver; from L10 on all 64 agree.
 - The scaling files are in throughput mode; every other file reports average time.
 - `verify_evidence.py` asserts run settings, record counts, a recorded load average below 3 for every group, finite roots with small independent residuals, target roots on unique-root classes, zero-evaluation no-solution outcomes, and agreement between `HISTORICAL` and `PRIMITIVE_ARRAYS`.
 - `analyze.py` regenerates every table, macro and figure in `report/generated/`.

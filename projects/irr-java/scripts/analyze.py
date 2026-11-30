@@ -265,13 +265,13 @@ def overall(label,method,family,**over):
     h=lad(method,family,'HISTORICAL',**over);o=lad(method,family,'OPTIMIZED',**over);e=lad(method,family,LAST,**over)
     ch,co,ce=rows_for(h),rows_for(o),rows_for(e)
     go=roots(ch)==64 and roots(co)==64;ge=roots(ch)==64 and roots(ce)==64
-    body.append(f"{label} & {tm(h)} & {tm(o)} & {tm(e)} & {rt(h,o,go)} & {rt(h,e,ge)} & {roots(ch)}/{roots(co)}/{roots(ce)}")
+    body.append(f"{label} & {tm(h)} & {tm(e)} & {rt(h,e,ge)} & {roots(ch)} / {roots(ce)}")
     return h,o,e,go,ge
 for kind,method in (('Prepared','prepared'),('Dated','dated')):
     for family in FAMILIES:
         h,o,e,go,ge=overall(f'{kind}, {fam(family)}',method,family)
-        if go:pairs[(kind,family,'Optimized')]=(h,o)
-        if ge:pairs[(kind,family,'Extended')]=(h,e)
+        if go:pairs[(kind,family,'Pade')]=(h,o)
+        if ge:pairs[(kind,family,'Optimized')]=(h,e)
 schedule_pairs={}
 def opt(label,method,family,**over):
     if have('LadderBench.'+method,**{**base,**over},family=family,stage='HISTORICAL'):return overall(label,method,family,**over)
@@ -282,7 +282,7 @@ for f,label in SCHEDULES[1:]:
     if got:schedule_pairs[label]=got
 for cfg in ('n16','n4096'):
     if cfg!=BASE:opt(f'Prepared, standard, {cfg}','prepared','standard',configuration=cfg)
-table('overall.tex','lrrrrrr',r'Configuration & Historical ($\mu$s) & Optimized L8 ($\mu$s) & Extended L11 ($\mu$s) & H/L8 [envelope] & H/L11 [envelope] & Roots H/L8/L11',body)
+table('overall.tex','lrrrr',r'Configuration & Historical ($\mu$s) & Optimized ($\mu$s) & Ratio [envelope] & Roots of 64, H / O',body)
 
 # ---------- 7b. headline: a few configurations in plain words, mean times only ----------
 def short(r):
@@ -294,21 +294,9 @@ def head_cell(r):
     if n==64:return short(r)
     if n==0:return f'{phrase(cs)}, {short(r)}'
     return f'{n} of 64 roots, {short(r)}'
-HEADLINE=[('Typical: one investment, then returns','prepared','standard',{}),
-          ('The same, timed from dated cashflows','dated','standard',{}),
-          ('Irregular payment dates','prepared','standard',{'frequency':'IRREGULAR'}),
-          ('Rate above the historical search range','prepared','extreme-positive',{}),
-          ('Rate close to $-$100\\%','prepared','extreme-negative',{}),
-          ('No rate exists','prepared','dominance',{})]
-body=[]
-for label,method,family,over in HEADLINE:
-    if not have('LadderBench.'+method,**{**base,**over},family=family,stage='HISTORICAL'):
-        if SMOKE:continue
-        raise SystemExit(f'Missing headline row {label}')
-    body.append(label+' & '+' & '.join(head_cell(lad(method,family,s,**over)) for s in ('HISTORICAL','OPTIMIZED',LAST)))
-table('headline.tex','lrrr',r'Input & Historical & Optimized & Extended',body)
+# The summary table itself is written after the thread-scaling section (8b), which it also uses.
 
-# ---------- 8. accuracy: historical against each of the two optimized ends ----------
+# ---------- 8. accuracy: historical (L0) against optimized (L11) ----------
 def agree(h,o):
     ph,po=float(h['phi']),float(o['phi'])
     if max(abs(ph),abs(po))>5:return abs(ph-po)<=1e-5
@@ -334,8 +322,7 @@ def accuracy(stage,path,letter):
         acc[(stage,family)]=(k,resh,reso)
         body.append(f"{fam(family).capitalize()} & {k['agree']} & {k['disagree']} & {k['onlyh']} & {k['onlyo']} & {k['fallback']} & {k['neither']} & {sci(resh)} & {sci(reso)}")
     table(path,'lrrrrrrrr',rf'Class & Agree & Disagree & Only H & Only {letter} & H $-$100\% fallback & Neither & Max residual H & Max residual {letter}',body)
-accuracy('OPTIMIZED','accuracy.tex','L8')
-accuracy(LAST,'accuracy-extended.tex','L11')
+accuracy(LAST,'accuracy.tex','O')
 
 # ---------- 8b. thread scaling (throughput of independent solves) ----------
 scaling={}  # (threads,family,stage)->(ops/s, error, B/op)
@@ -347,7 +334,7 @@ for t,name in SCALING_FILES.items():
         if not SMOKE:assert item['forks']==3 and len(m['rawData'])==3 and all(len(x)==5 for x in m['rawData']),name
         p=item['params'];assert p['configuration']==BASE and p['frequency']=='DAILY' and p['seed']=='42',p
         scaling[(t,p['family'],p['stage'])]=(float(m['score']),float(m['scoreError']),float(item['secondaryMetrics']['gc.alloc.rate.norm']['score']))
-SERIES=[('standard','HISTORICAL','Historical, standard'),('standard',LAST,'Extended, standard'),('wide','HISTORICAL','Historical, wide'),('wide',LAST,'Extended, wide')]
+SERIES=[('standard','HISTORICAL','Historical, standard'),('standard',LAST,'Optimized, standard'),('wide','HISTORICAL','Historical, wide'),('wide',LAST,'Optimized, wide')]
 t0=THREADS[0]
 body=[]
 for t in THREADS:
@@ -358,6 +345,47 @@ for t in THREADS:
 head=(' & '+' & '.join(rf'\multicolumn{{2}}{{c}}{{{label}}}' for _,_,label in SERIES)+r' \\'+'\n'+r'\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}'+'\n'
       'Threads & '+' & '.join([r'$10^3$/s & $\times$']*4))
 table('scaling.tex','r'*9,head,body)
+
+# ---------- 8b'. summary table for the introduction: historical (L0) against optimized (L11) ----------
+def evals(r):
+    cs=rows_for(r);return mean(cs,'values')+mean(cs,'derivatives')
+def ends(method,family,**over):
+    if not have('LadderBench.'+method,**{**base,**over},family=family,stage='HISTORICAL'):
+        if SMOKE:return None
+        raise SystemExit(f'Missing summary row {method} {family} {over}')
+    return lad(method,family,'HISTORICAL',**over),lad(method,family,LAST,**over)
+def faster(h,o):return f"${h['ns']/o['ns']:.1f}\\times$ faster"
+def group(name,first=False):return ('' if first else r'\addlinespace'+'\n')+r'\multicolumn{4}{@{}l}{\textit{'+name+'}}'
+body=[group('Computational efficiency',True)]
+ny=16 if SMOKE else 365
+kh,ko=ksize(ny,'OLD_POW_VALUE'),ksize(ny,'PHI_INCREMENTAL_VALUE')
+body.append(f"One evaluation of the sum, {ny} daily flows & {short(kh)} & {short(ko)} & {faster(kh,ko)}")
+for label,method,over in (('Solve, prepared input','prepared',{}),('Solve, from dated cashflows','dated',{}),
+                          ('Solve, irregular payment dates','prepared',{'frequency':'IRREGULAR'})):
+    got=ends(method,'standard',**over)
+    if got:body.append(f"{label} & {short(got[0])} & {short(got[1])} & {faster(*got)}")
+body.append(group('Convergence and accuracy'))
+got=ends('prepared','standard')
+if got:
+    h,o=got;hc,oc=rows_for(h),rows_for(o)
+    body.append(f"Evaluations per solve & {evals(h):.1f} & {evals(o):.1f} & each with derivative")
+    rh=max(float(c['residual']) for c in hc if is_root(c));ro=max(float(c['residual']) for c in oc if is_root(c))
+    body.append(f"Largest residual $\\rho$ & {sci(rh)} & {sci(ro)} & no rounding of the result")
+got=ends('prepared','extreme-negative')
+if got:body.append(f"Evaluations per solve, rate close to $-$100\\% & {evals(got[0]):.0f} & {evals(got[1]):.1f} & ---")
+body.append(group('Robustness: roots found, of 64'))
+for label,family in (('Rate above the historical search range','extreme-positive'),('Rate close to $-$100\\%','extreme-negative')):
+    got=ends('prepared',family)
+    if got:
+        h,o=got;nh,no=roots(rows_for(h)),roots(rows_for(o))
+        body.append(f"{label} & {nh}{'' if nh else ' ('+phrase(rows_for(h))+')'} & {no} & ---")
+got=ends('prepared','dominance')
+if got:body.append(f"No rate exists: time to decide & {short(got[0])}, fails & {short(got[1])}, proved & no evaluations")
+body.append(group(f'Scalability, ordinary cashflows'))
+tm_=THREADS[-1];sh,so=scaling[(tm_,'standard','HISTORICAL')][0],scaling[(tm_,'standard',LAST)][0]
+body.append(f"Solves per second, {tm_} hardware threads & {sh/1e6:.3f} million & {so/1e6:.1f} million & {so/sh:.0f}$\\times$ more")
+body.append(f"Gain over one thread & {sh/scaling[(t0,'standard','HISTORICAL')][0]:.1f}$\\times$ & {so/scaling[(t0,'standard',LAST)][0]:.1f}$\\times$ & ---")
+table('summary.tex','@{}p{0.4\\linewidth}rrl@{}',r'Measure (256 flows unless stated) & Historical & Optimized & Change',body)
 # ---------- 8c. library comparison: our solvers against org.decampo:xirr and Apache POI Irr ----------
 def libkey(amounts,family,frequency,solver):
     return dict(configuration=BASE,seed='42',amounts=amounts,family=family,frequency=frequency,solver=solver)
@@ -384,10 +412,10 @@ if have('LibraryBench.solve',**libkey('NORMALIZED','standard','DAILY','EXTENDED'
                              (f'LibraryXirrIterationsMax{tag}',max(its),f'maximum XIRR Newton iterations, {cell}'),
                              (f'LibraryXirrIterationsMean{tag}',round(sum(its)/len(its),1),f'mean XIRR Newton iterations, {cell}')]
                 full=lambda solver:solver in r and lib_agreeing(amounts,family,f,solver)==64
-                for solver,den,name in (('XIRR','EXTENDED','XirrExtended'),('POI_IRR_ZERO_GUESS','EXTENDED','PoiZeroExtended'),('POI_IRR_ZERO_GUESS','EXTENDED_PREPARED','PoiZeroPrepared')):
+                for solver,den,name in (('XIRR','EXTENDED','XirrOptimized'),('POI_IRR_ZERO_GUESS','EXTENDED','PoiZeroOptimized'),('POI_IRR_ZERO_GUESS','EXTENDED_PREPARED','PoiZeroPrepared')):
                     if full(solver) and full(den):
                         lib_ratios.append((f'Library{name}{tag}',r[solver],r[den],f'library time ratio {solver}/{den}, {cell} (64/64 agreeing roots both sides)'))
-    table('library.tex','lrrrrrrr',r'Amounts, class, schedule & Historical ($\mu$s) & Extended, dated ($\mu$s) & Extended, prepared ($\mu$s) & XIRR ($\mu$s) & POI IRR ($\mu$s) & POI IRR, guess 0 ($\mu$s) & Agreeing roots/64 (same order)',body)
+    table('library.tex','lrrrrrrr',r'Amounts, class, schedule & Historical ($\mu$s) & Optimized, dated ($\mu$s) & Optimized, prepared ($\mu$s) & XIRR ($\mu$s) & POI IRR ($\mu$s) & POI IRR, guess 0 ($\mu$s) & Agreeing roots/64 (same order)',body)
     table('library-outcomes.tex','lrrrr',r'Amounts, class, schedule & Roots returned/64 (solver order of the times table) & XIRR max $|\Delta\phi|$ & XIRR mean iterations & XIRR max iterations',obody)
 elif not SMOKE:raise SystemExit('Missing library records')
 
@@ -417,10 +445,10 @@ for ax,family in zip(axes.flat,FIG_FAMILIES):
         ax.errorbar(i,v,yerr=[[min(e,v*.999)],[e]],fmt='none',color='black',capsize=2,lw=.8)
         if not full:ax.text(i,(v+e)*1.15,f'{n}/64',ha='center',va='bottom',fontsize=7)
     ax.set_xticks(range(len(STAGES)),[str(i) for i in range(len(STAGES))]);ax.tick_params(axis='x',labelsize=7);ax.set_ylim(ymin,ymax)
-    ax.axvline(8.5,color='0.5',lw=.6,ls=':');ax.set_title(fam(family).capitalize(),fontsize=9)
+    ax.set_title(fam(family).capitalize(),fontsize=9)
     ax.grid(axis='y',alpha=.2,which='major');ax.set_axisbelow(True)
 for ax in axes[:,0]:ax.set_ylabel(r'$\mu$s per solve')
-for ax in axes[-1,:]:ax.set_xlabel('Stage (extensions right of the dotted line)',fontsize=8)
+for ax in axes[-1,:]:ax.set_xlabel('Stage',fontsize=8)
 fig.legend(handles=[Patch(facecolor=HUE,label='all 64 roots returned'),Patch(facecolor=HUE,alpha=.35,hatch='////',edgecolor=HUE,label='not all roots returned (roots count above bar)')],
            loc='lower center',ncol=2,frameon=False,fontsize=8)
 save(fig,'ladder',rect=(0,.05,1,1))
@@ -464,9 +492,8 @@ if not SMOKE:
                 if have('LibraryBench.solve',**libkey(*key)):cells.append(t3(libr(*key)));agree.append(str(lib_agreeing(*key)))
                 else:cells.append('---');agree.append('---')
             body.append(f"{fam(family).capitalize()}, {label.lower()} & "+' & '.join(cells)+' & '+'/'.join(agree))
-    table('library-short.tex','lrrrrrrr',r'Class, schedule & Historical & Extended, dated & Extended, prepared & XIRR & POI IRR & POI IRR, guess 0 & Agreeing roots/64 (same order)',body)
+    table('library-short.tex','lrrrrrrr',r'Class, schedule & Historical & Optimized, dated & Optimized, prepared & XIRR & POI IRR & POI IRR, guess 0 & Agreeing roots/64 (same order)',body)
 
-    # Chart colours: dark for the designed stages, lighter for the extensions; distinguishable in greyscale.
     MECH=['Historical','Primitive arrays','Analytic derivative','Exp in $\\phi$','Running product','Small powers','Analytic bounds','Newton first',
           'Padé guess','Power table','Ungated guess','Log-form step']
     fig,axes=plt.subplots(1,2,figsize=(6.3,3.5),sharex=True)
@@ -475,7 +502,7 @@ if not SMOKE:
     lo=min(min(v) for v in vals)/1.6;hi=max(max(v) for v in vals)
     for ax,(title,_),v in zip(axes,series,vals):
         ys=list(range(12))
-        ax.barh(ys,[x-lo for x in v],left=lo,height=.68,color=[HUE if i<9 else '#9cc7d6' for i in ys],edgecolor=[HUE]*12,linewidth=.5)
+        ax.barh(ys,[x-lo for x in v],left=lo,height=.68,color=HUE,edgecolor=[HUE]*12,linewidth=.5)
         for i,x in enumerate(v):
             if i:
                 q=v[i-1]/x;t=f'×{q:.1f}' if q>=1 or round(1/q,1)==1.0 else f'÷{1/q:.1f}'
@@ -483,7 +510,7 @@ if not SMOKE:
                 ax.text(x*1.12,i,t,va='center',fontsize=7)
         ax.set_xscale('log');ax.set_xlim(lo,hi*3.2);ax.set_ylim(11.6,-.6)
         ax.set_yticks(ys,[f'L{i} {m}' for i,m in enumerate(MECH)],fontsize=7)
-        ax.axhline(8.5,color='0.5',lw=.6,ls=':');ax.set_title(title,fontsize=9)
+        ax.set_title(title,fontsize=9)
         ax.set_xlabel(r'$\mu$s per solve (log scale)',fontsize=8);ax.tick_params(axis='x',labelsize=7)
         ax.grid(axis='x',alpha=.2,which='major');ax.set_axisbelow(True)
     save(fig,'ladder-steps')
@@ -507,13 +534,13 @@ if not SMOKE:
 # ---------- 10. metrics, measurements.csv, summary.json ----------
 NUMBER={1:'One',2:'Two',4:'Four',8:'Eight',16:'Sixteen'}
 for family,stage,_ in SERIES:
-    tag=('Historical' if stage=='HISTORICAL' else 'Extended')+CAMEL[family]
+    tag=('Historical' if stage=='HISTORICAL' else 'Optimized')+CAMEL[family]
     for t in THREADS:
         if t!=t0:macro(f'Scaling{tag}{NUMBER[t]}',scaling[(t,family,stage)][0]/scaling[(t0,family,stage)][0],f'throughput on {t} threads / on {t0}, {stage}, {family}')
     macro(f'Throughput{tag}Max',max(scaling[(t,family,stage)][0] for t in THREADS)/1e6,f'highest throughput, million solves per second, {stage}, {family}',3)
 for label,(h,o,e,go,ge) in schedule_pairs.items():
-    if go:macro_ratio(f'Speedup{label}Optimized',h,o,f'prepared historical/OPTIMIZED time ratio, standard, {label.lower()}')
-    if ge:macro_ratio(f'Speedup{label}Extended',h,e,f'prepared historical/{LAST} time ratio, standard, {label.lower()}')
+    if go:macro_ratio(f'Speedup{label}Pade',h,o,f'prepared historical/OPTIMIZED time ratio, standard, {label.lower()}')
+    if ge:macro_ratio(f'Speedup{label}Optimized',h,e,f'prepared historical/{LAST} time ratio, standard, {label.lower()}')
 if have('KernelBench.evaluate',**{**base,'frequency':'IRREGULAR_SORTED'},call='PHI_INCREMENTAL_VALUE'):
     macro_ratio('GapRandomOverSorted',kern('PHI_INCREMENTAL_VALUE',frequency='IRREGULAR'),kern('PHI_INCREMENTAL_VALUE',frequency='IRREGULAR_SORTED'),'small-power kernel time, random gap order / ascending gap order')
     macro_ratio('GapTableGainIrregular',kern('PHI_INCREMENTAL_VALUE',frequency='IRREGULAR'),kern('PHI_TABLE_VALUE',frequency='IRREGULAR'),'small-power kernel time / power-table kernel time, irregular gaps')
@@ -530,14 +557,14 @@ for (kind,family,end),(h,o) in pairs.items():
     macro_ratio(f"Speedup{kind}{CAMEL[family]}{'' if end=='Optimized' else end}",h,o,f'{kind.lower()} historical/{end.lower()} time ratio, {fam(family)} (64/64 roots both sides)')
 for family in FAMILIES:
     macro(f'RootsHistorical{CAMEL[family]}',roots(rows_for(lad('prepared',family,'HISTORICAL'))),f'roots returned of 64 by HISTORICAL, {fam(family)}')
-    macro(f'RootsOptimized{CAMEL[family]}',roots(rows_for(lad('prepared',family,'OPTIMIZED'))),f'roots returned of 64 by OPTIMIZED, {fam(family)}')
+    macro(f'RootsPade{CAMEL[family]}',roots(rows_for(lad('prepared',family,'OPTIMIZED'))),f'roots returned of 64 by OPTIMIZED, {fam(family)}')
 for family in FAMILIES:
-    macro(f'RootsExtended{CAMEL[family]}',roots(rows_for(lad('prepared',family,LAST))),f'roots returned of 64 by {LAST}, {fam(family)}')
+    macro(f'RootsOptimized{CAMEL[family]}',roots(rows_for(lad('prepared',family,LAST))),f'roots returned of 64 by {LAST}, {fam(family)}')
 for family in ('extreme-negative','extreme-positive','wide'):
-    for stage,tag in (('OPTIMIZED','Optimized'),(LAST,'Extended')):
+    for stage,tag in (('OPTIMIZED','Pade'),(LAST,'Optimized')):
         cs=rows_for(lad('prepared',family,stage))
         macro(f'MeanEvaluations{CAMEL[family]}{tag}',mean(cs,'values')+mean(cs,'derivatives'),f'mean evaluations per solve, {stage}, {fam(family)}',1)
-for stage,tag in (('HISTORICAL','Historical'),('OPTIMIZED','Optimized'),(LAST,'Extended')):
+for stage,tag in (('HISTORICAL','Historical'),('OPTIMIZED','Pade'),(LAST,'Optimized')):
     cs=rows_for(lad('prepared','standard',stage))
     macro(f'MeanValuesStandard{tag}',mean(cs,'values'),f'mean value-only evaluations per solve, {stage}, standard',1)
     macro(f'MeanDerivativesStandard{tag}',mean(cs,'derivatives'),f'mean value-plus-derivative evaluations per solve, {stage}, standard',1)

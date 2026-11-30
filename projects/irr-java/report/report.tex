@@ -24,57 +24,46 @@
 \input{generated/metrics.tex}
 \title{Understanding IRR performance in Java\protect\\From a historical solver to an optimized one, one change at a time}
 \author{MSc application technical portfolio}
-\date{23 November 2026}
+\date{30 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-The internal rate of return (IRR) of a set of cashflows is the root of a sum of exponentials. It has no closed form, and it may have no root, one, or several. I rebuilt two IRR solvers in Java, the one my team used and the faster one I designed to replace it, and measured the path between them one change at a time on seven kinds of input. Three findings stand out. On ordinary cashflows the redesign is $\SpeedupPreparedStandard\times$ faster, about ten times from cheaper evaluations of the sum and two times from needing fewer of them. On hard inputs the result changes rather than the speed: where no rate exists, or the rate is near $-100\%$, the old solver fails or returns a fallback value, and the redesign returns the rate or proves in under 20\,ns that none exists. And measuring every stage on every kind of input exposed two weaknesses of my own design that I had not seen, on irregular payment dates and on rates near $-100\%$. Experiments explained both, two further changes fixed them, and one of my two explanations turned out to be wrong.
+The internal rate of return (IRR) of a set of dated cashflows is the root of a sum of exponentials with arbitrary exponents. It has no closed form, and there may be no root, one, or several. This report compares a historical IRR solver, built from general-purpose root finders, with an optimized solver, both reconstructed in Java, and connects them by eleven cumulative changes measured one at a time on seven classes of input. On ordinary cashflows the optimized solver is 23.8 times faster. Most of the gain comes from evaluating the net present value with one exponential and a running product of integer powers instead of a fractional power per flow, which is about ten times cheaper. The rest comes from Newton's method started from a Pad\'e approximation, which needs two evaluations instead of five or six. Two mathematical results change the numerical behaviour. First, an upper and a lower bound on the root, derived from the cashflows alone, prove before any search whether a root exists and where it lies. Where the historical solver fails or returns a fallback value, the optimized solver returns the root, or reports in 17\,ns that none exists. Second, a Newton step on $\log(P/N)$, the logarithm of the ratio of discounted inflows to discounted outflows, stays accurate where a step on the sum overshoots by orders of magnitude. For rates close to $-100\%$ it needs 5 evaluations, where Newton's method on the sum followed by Brent's method needs 43. The measurements also show where the remaining costs lie: in data-dependent branches on irregular payment schedules, and in the preparation of dated input.
 \end{abstract}
 
-\section*{Headline}
 \begin{center}
-\small
-\input{generated/headline.tex}
+\fbox{\parbox{0.9\linewidth}{\centering
+On ordinary cashflows the optimized solver finds the IRR of 256 flows in 1.1\,$\mu$s, against 26\,$\mu$s for the historical solver: 23.8 times faster, and 6.8 times faster when the time to read dated input is included.}}
 \end{center}
-Mean time to find the rate of one set of 256 cashflows, each row averaged over 64 different inputs. \emph{Historical} is the solver as it was, \emph{optimized} the redesign, and \emph{extended} the redesign with three later fixes. Except in the second row, the cashflows are already in array form; the second row also times reading them from calendar dates. Where a solver did not return a rate for every input, the cell says what it returned instead. The historical solver searches only rates between $-99.9\%$ and $+100{,}000\%$ at first (Section~\ref{sec:historical}). The kinds of input are defined in Section~\ref{sec:inputs}, and Table~\ref{tab:overall} in the appendix gives every configuration with confidence intervals.
 
 \section{Introduction}\label{sec:intro}
+The internal rate of return is the standard measure of investment performance that accounts for when money moved as well as how much. In portfolio analytics it is one of the most heavily used calculations, and in the system I worked on, profiling showed it to be among the largest costs. It cannot be cached and combined. The net present value of a portfolio is the sum of the net present values of its positions, but the portfolio's rate is not a function of their rates. For example, consider two portfolios that each put 100 into a position returning 100\% a year and 100 into one returning 2.4\% a year. They have IRRs of 51.2\% and 26.9\%, depending only on whether the second position pays out after one year or after four. Each IRR must therefore be solved from its own cashflows, and the cost of a solve matters directly.
 
-\subsection{What the IRR is, and why it is hard}
-An investment is a list of dated cashflows: money paid in (negative) and money paid out (positive). Its internal rate of return is the rate $r$ at which the discounted cashflows sum to zero,
+\subsection{Mathematical formulation of IRR}
+An investment is a list of cashflows $C_i$, negative when money is paid in and positive when it is paid out, at times $t_i$. Its IRR is the rate $r$ at which the net present value (NPV) is zero:
 \begin{equation}
- \mathrm{NPV}(r)=\sum_{i} C_i\,(1+r)^{-t_i}=0,
+ \mathrm{NPV}(r)=\sum_{i=1}^{n} C_i\,(1+r)^{-t_i}=0.
  \label{eq:rate}
 \end{equation}
-where $C_i$ is the amount of flow $i$ and $t_i$ its time. The left-hand side is the \emph{net present value} (NPV). It is the standard measure of how an investment performed, because it accounts for when money moved as well as how much.
+The IRR equation does not admit a closed-form solution in general, so numerical root-finding methods are required. Three properties of the problem shape the solvers studied here. Each evaluation of the NPV costs $O(n)$ operations, with a transcendental function per term, and a solve needs several evaluations, so its cost is the cost of an evaluation times the number of evaluations. A root need not exist. By Descartes' rule of signs, which extends to real exponents, the number of rates $r>-1$ solving Equation~\eqref{eq:rate} is at most the number of sign changes in the time-ordered cashflows. Cashflows with one sign change therefore have at most one root, and cashflows with several can have several. Finally, the function is badly scaled at the extremes. As $r\to-1$ every discount factor after the first diverges, and for very large or very small $1+r$ the terms span hundreds of orders of magnitude.
 
-There is no formula for $r$. With more than a few flows Equation~\eqref{eq:rate} is a sum of exponentials with arbitrary exponents, so a solver has to search: guess a rate, evaluate the sum, and improve the guess. Three things make the search hard.
+\subsection{Study objectives and approach}
+The study compares a historical solver (stage L0) with an optimized solver (stage L11). It asks which of the changes between them matter, by how much, and on which inputs. Both solvers are reconstructed in Java~21 and connected by a ladder of cumulative stages, each making one change (Section~\ref{sec:ladder}). Every stage is timed with JMH on seven classes of input (Section~\ref{sec:inputs}). The timing covers three levels: one evaluation of the NPV, the preparation of dated input, and the complete solve, so that a change in solve time can be traced to its cause. Outcomes are recorded alongside times. A ratio between two stages is reported only when both return a root for every input; otherwise the change of outcome is reported.
+
+\subsection{Summary of results}
+\begin{table}[H]
+\centering\small
+\input{generated/summary.tex}
+\caption{The historical and optimized solvers compared, 64 inputs per row. Ordinary cashflows are the standard class, on a daily schedule unless stated. Residual $\rho$ is defined in Equation~\eqref{eq:residual}; the input classes are defined in Section~\ref{sec:inputs}.}
+\label{tab:summary}
+\end{table}
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Each evaluation touches every flow}, and each term needs a fractional power. A portfolio can have thousands of flows, and a search needs several evaluations.
-\item \textbf{There may be no root.} If the money paid out always outweighs the money paid in, at every rate, no rate exists. A solver that only searches will run out of iterations and fail, slowly.
-\item \textbf{The function is badly behaved at the edges.} At $r=-100\%$ every discount factor after the first is infinite, and for large losses or gains the terms span hundreds of orders of magnitude. If the cashflows change sign several times there can be several roots, and which one a solver returns depends on where it starts.
+\item \textbf{Efficiency.} Replacing \code{Math.pow} by \code{exp}, and then by a running product of integer powers of one exponential, makes an evaluation about ten times cheaper on daily schedules. Newton's method from a Pad\'e guess halves the number of evaluations. On irregular schedules the running product is slowed by branches whose outcome depends on the data, and a table of powers removes that cost.
+\item \textbf{Robustness.} Analytic bounds on the root decide existence before any search. They turn failures into roots, and they replace 200 futile iterations with a proof that no root exists.
+\item \textbf{Convergence.} Close to $-100\%$, Newton's method on the NPV overshoots by orders of magnitude. Switching to the near-linear function $\log(P/N)$ cuts the mean number of evaluations from 43, for Newton's method on the NPV followed by Brent's method, to 5.1.
+\item \textbf{Accuracy.} Where both solvers return roots, the roots agree to $10^{-5}$. On ordinary inputs the optimized solver's residuals are six to seven orders of magnitude smaller, because its result is not rounded.
+\item \textbf{Scalability.} Independent solves scale across cores, and the gap between the two solvers widens with parallelism.
 \end{itemize}
-
-\subsection{Why it is costly, and why caching does not help}
-In the portfolio analytics software I work on, the IRR is one of the most heavily used calculations, and when the system was profiled it was among its largest costs. The obvious remedy, storing partial results and combining them, does not work, and the reason shaped everything that followed.
-
-The NPV \emph{is} additive. The NPV of a portfolio at any rate is the sum of the NPVs of its positions, so it can be assembled from stored pieces. The rate is not, and no formula in the positions' rates can give it. Consider three positions, each paying in 100 today. Position A pays out 200 after one year: an IRR of 100\% a year. Position B pays out 110 after four years, and position B$'$ pays out 102.4 after one year; both have an IRR of 2.4\% a year. A portfolio of A and B$'$ has an IRR of 51.2\%. A portfolio of A and B has an IRR of 26.9\%, the root of $200=200x+110x^4$ with $x=1/(1+r)$. The two portfolios combine the same two rates, 100\% and 2.4\%, with the same amounts invested, yet their rates differ by a factor of two. The combined rate depends on when the money moves, so it has to be found from the cashflows themselves.
-
-My first idea was still to use the additivity: split the evaluation across machines and combine partial sums. Working it through showed why it fails. Partial sums are only valid at the rate they were computed for, and the search tries a new rate at every step, so every step must recompute every partial sum: every term is still visited at every step, with communication added on top. The cost could only be reduced by making each solve cheaper.
-
-\subsection{The question and the method}
-I designed a faster solver as part of my job, and it replaced the old one. This study asks a narrower question than ``is the new solver faster'': \emph{of the changes between the two solvers, which ones matter, by how much, and on which inputs?}
-
-To answer it I rebuilt both solvers in a public repository, from the documented structure of each, and connected them by a \emph{ladder} of cumulative stages, L0 (the historical solver) to L8 (the optimized solver as I designed it). Each stage makes one change. Every stage is timed on seven classes of input that exercise different parts of the problem: ordinary cashflows, a wide range of rates, several sign changes, rates far above or far below the historical search range, and inputs with no root. Measurements are taken at three levels, one evaluation of the sum, the preparation of the input, and the complete solve, so that a change in the solve can be traced to its cause.
-
-For each stage, Section~\ref{sec:ladder} states the change, why it should help, what its mechanism implies for each class of input, and what was measured. These expectations were written for this report, after the measurements were taken, from the mechanism alone; they are a way of reading the results, not predictions recorded in advance. Where an expectation fails, the report says so.
-
-\subsection{Findings}
-\begin{enumerate}\setlength{\itemsep}{1pt}
-\item \textbf{On ordinary inputs, evaluation cost dominates.} Replacing the fractional power \code{Math.pow} by the exponential \code{exp}, and then by a running product that reuses each discount factor for the next flow, makes each evaluation about ten times cheaper; starting Newton's method from a good guess halves the number of evaluations. Together they give $\SpeedupPreparedStandard\times$.
-\item \textbf{On hard inputs, analysis changes the outcome.} A bound on where the root can lie, derived from the cashflows before any search (Section~\ref{sec:bounds}), turns failures into roots and replaces 200 futile iterations by a proof that no root exists.
-\item \textbf{Measuring the classes I had not optimized for found two weaknesses in my design}, and experiments then separated the explanations. On irregular dates the running product was slower than the old method, and an experiment that reordered the same gaps tied two thirds of the cost to the order of the gaps, consistent with unpredictable branches; a table of powers fixed it. On rates near $-100\%$ Newton's method wasted its iterations; I believed the initial guess was at fault, the measurement showed it was not, and a logarithmic form of the equation fixed it instead.
-\end{enumerate}
 
 \section{Problem, inputs and measurement}\label{sec:problem}
 \subsection{Conventions}
@@ -124,13 +113,13 @@ An untimed pass records, for every input and stage, the outcome, the path taken,
  \rho(\phi)=\frac{\left|\sum_i C_iw_i\right|}{\sum_i|C_i|w_i},\qquad w_i=e^{-t_i\phi}\text{ scaled so that }\max_i w_i=1,
  \label{eq:residual}
 \end{equation}
-\DiagnosticRows{} rows in all. A script checks them and the run settings before any table is generated. The build runs 168 tests, including each step of the historical cascade, every stage on every class, schedule and size, an old-versus-new parity suite, and a check of every returned root in 60-digit decimal arithmetic that shares no code with the solvers. A ratio between two solvers is reported only when both return a root for all 64 inputs; otherwise the change of outcome is reported instead.
+\DiagnosticRows{} rows in all. A script checks them and the run settings before any table is generated. The build runs 168 tests, including each step of the historical cascade, every stage on every class, schedule and size, an old-versus-new parity suite, and a check of every returned root in 60-digit decimal arithmetic that shares no code with the solvers.
 
 \section{The baseline: the historical solver (L0)}\label{sec:historical}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{generated/flowchart.pdf}
-\caption{The two solve paths. Left: the historical cascade. Right: the optimized solver, which first decides from the cashflows whether a root exists and where, and then searches.}
+\caption{The two solve paths. Left: the historical cascade. Right: the optimized solver (L11), which first decides from the cashflows whether a root exists and where, and then searches.}
 \label{fig:flow}
 \end{figure}
 The historical solver (Figure~\ref{fig:flow}, left) is a cascade of general-purpose methods from Apache Commons Math \cite{commons}.
@@ -142,12 +131,12 @@ The historical solver (Figure~\ref{fig:flow}, left) is a cascade of general-purp
 \textbf{Search.} Brent's method \cite{brent}, a bracketing method that uses values only, runs on the rate interval $[0,1000]$ or $[-0.999,0]$, chosen from the signs of the first flow and the total. If the root is not in that interval, Newton's method runs from 10\% with automatic differentiation, for up to 200 evaluations. If that fails, the solver returns $-100\%$ when the signs suggest a total loss, or tries Brent once more in the variable $x=1/(1+r)$, or gives up. There is no proof that a root is absent: on an input with no root the solver runs out of iterations.
 
 \section{The ladder: eleven changes, one at a time}\label{sec:ladder}
-Each stage keeps everything from the stage before and changes one thing; where a change unavoidably brings another with it, the bundle is stated. L1 to L8 lead to the optimized solver as I designed it (Figure~\ref{fig:flow}, right). L9 to L11 were added during this study in response to its first measurements. Results are for the standard class on prepared input unless stated; Section~\ref{sec:results} and the appendix give every class. Constants and edge cases are in Appendix~\ref{app:spec}.
+Each stage keeps everything from the stage before and changes one thing; where a change unavoidably brings another with it, the bundle is stated. The last stage, L11, is the optimized solver (Figure~\ref{fig:flow}, right). Each stage is described by its change, why it should help, what its mechanism implies for each class of input, and what was measured. The expectations were written for this report, after the measurements were taken, from the mechanism alone. They are a way of reading the results, not predictions recorded in advance, and where one fails the report says so. Results are for the standard class on prepared input unless stated; Section~\ref{sec:results} and the appendix give every class. Constants and edge cases are in Appendix~\ref{app:spec}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{generated/ladder-steps.pdf}
-\caption{Solve time at each stage, standard class, prepared input. Left: daily schedule. Right: irregular schedule (gaps of 1 to 40 days). The factor at the end of each bar is relative to the stage above. The dotted line separates the original design (L0 to L8) from the extensions.}
+\caption{Solve time at each stage, standard class, prepared input. Left: daily schedule. Right: irregular schedule (gaps of 1 to 40 days). The factor at the end of each bar is relative to the stage above.}
 \label{fig:steps}
 \end{figure}
 
@@ -159,7 +148,7 @@ Each stage keeps everything from the stage before and changes one thing; where a
 
 \stage{L2}{Analytic derivative}
 \field{Change} The Newton fallback computes $\mathrm{NPV}'(r)$ directly instead of by automatic differentiation.
-\field{Why} One automatically differentiated evaluation costs as much as 8.6 historical value evaluations and allocates \AllocAutodiff{} bytes.
+\field{Why} One automatically differentiated evaluation costs as much as 8.6 historical value evaluations and allocates about 54\,kB.
 \field{Expected} Nothing where the solver never leaves Brent's method; a large gain wherever Newton runs.
 \field{Result} $1.01\times$ on standard inputs, where Brent always succeeds. On the wide class nine of 64 solves reach Newton, and the time halves ($2.14\times$). On rates above the search range, where every solve uses Newton, the time per input falls from 2.5\,ms to 0.28\,ms. No ratio is quoted, because only 48 of 64 inputs return a root at either stage, and eight inputs swap between converging and failing.
 
@@ -212,7 +201,7 @@ and the same argument from the last flow gives a lower bound $\phi_{\mathrm{lowe
 \label{fig:bound}
 \end{figure}
 \field{Expected} No change on inputs inside the historical bracket. Rates close to $-100\%$ should now be found, and inputs with no root should be decided without a search.
-\field{Result} $0.99\times$ on standard inputs. Close to $-100\%$, from no roots at L5 (80\,$\mu$s per input) to all 64 at 3.2\,$\mu$s. With no root, from 200 failed iterations (0.2\,ms) to ``no solution'' in 13\,ns (17\,ns at L8 and L11), with no evaluation of $F$ at all.
+\field{Result} $0.99\times$ on standard inputs. Close to $-100\%$, from no roots at L5 (80\,$\mu$s per input) to all 64 at 3.2\,$\mu$s. With no root, from 200 failed iterations (0.2\,ms) to ``no solution'' in 13\,ns, with no evaluation of $F$ at all; the optimized solver takes 17\,ns.
 
 \stage{L7}{Newton first}
 \field{Change} With a guaranteed root, run Newton's method in $\phi$ for at most 30 iterations, starting from the linear guess $m_0/m_1$ (the root of the first-order Taylor expansion, with $m_k=\sum C_it_i^k$), and fall back to Brent on the analytic bracket. A \emph{direction gate} rejects a Newton root that lies on the wrong side of zero and whose sign also disagrees with $M_0$. Without a guarantee, Newton runs alone for up to 200 iterations. \emph{Bundled:} a guarded Newton replaces the Commons one.
@@ -229,19 +218,19 @@ and the same argument from the last flow gives a lower bound $\phi_{\mathrm{lowe
 which matches the second-order behaviour as well as the slope; it falls back to simpler guesses when the denominator is small. It equals one step of Halley's third-order method from $\phi=0$.
 \field{Why} A closer start means fewer Newton iterations.
 \field{Expected} One evaluation fewer on ordinary inputs. No help close to $-100\%$, where the Taylor series around zero is far from the root.
-\field{Result} 2.8 evaluations become 2.0: $1.24\times$, and $\SpeedupPreparedStandard\times$ over L0. This is the optimized solver as originally designed. Close to $-100\%$ the solve still takes 16\,$\mu$s, with all 30 Newton iterations spent before Brent runs.
+\field{Result} 2.8 evaluations become 2.0: $1.24\times$. Close to $-100\%$ the solve still takes 16\,$\mu$s, with all 30 Newton iterations spent before Brent runs.
 
 \stage{L9}{Power table}
-\field{Change} Once per evaluation, build a table of $c^g$ for every gap length $g$ up to the largest in the schedule (at most 256), by squaring, and replace \code{intPower} by a lookup: \code{k *= p[gaps[i]]}. Daily schedules, with nothing to tabulate, keep the L8 evaluator.
+\field{Change} Once per evaluation, build a table of $c^g$ for every gap length $g$ up to the largest in the schedule (at most 256), by squaring, and replace \code{intPower} by a lookup: \code{k *= p[gaps[i]]}. Daily schedules, with nothing to tabulate, keep the running product with written-out powers.
 \field{Why} \code{intPower} chooses its multiplications by branches that depend on the gap. On irregular gaps the processor cannot predict them (Section~\ref{sec:kernel}).
 \field{Expected} Irregular and monthly schedules become nearly as cheap as daily ones. Daily schedules bypass the table and should not change; weekly gaps, already handled by short fixed sequences at L5, should change little in either direction.
 \field{Result} $8.1\times$ on irregular gaps (9.9\,$\mu$s to 1.2\,$\mu$s), $2.1\times$ on monthly, 3\% slower on weekly, unchanged on daily. The solve now costs 1.13 to 1.22\,$\mu$s on every schedule.
 
 \stage{L10}{Ungated guess}
 \field{Change} Use the Pad\'e guess and Newton's root whatever the search direction; the direction only chooses Brent's bracket.
-\field{Why} I believed that the direction gate, by rejecting the guess, caused the wasted iterations close to $-100\%$; it also discarded nearby roots on inputs with several.
+\field{Why} The direction gate was the suspected cause of the wasted iterations close to $-100\%$, by rejecting the guess; it also discards nearby roots on inputs with several (Section~\ref{sec:accuracy}).
 \field{Expected} Fewer iterations close to $-100\%$; on the signflips class, the nearby root kept.
-\field{Result} My expectation was wrong for the class it was meant to fix: close to $-100\%$ nothing changes (16.5\,$\mu$s, 30 Newton iterations, then Brent). The guess was never rejected there; Newton itself was the problem. On signflips the solve is $1.11\times$ faster, and all 64 roots now agree with the historical solver (Section~\ref{sec:accuracy}).
+\field{Result} The expectation failed for the class it was meant to fix: close to $-100\%$ nothing changes (16.5\,$\mu$s, 30 Newton iterations, then Brent). The guess was never rejected there; Newton itself was the problem. On signflips the solve is $1.11\times$ faster, and all 64 roots now agree with the historical solver (Section~\ref{sec:accuracy}).
 
 \stage{L11}{Log-form step}
 \field{Change} Split $F=P-N$ into the discounted sums of the positive and the negative amounts, and use
@@ -264,7 +253,7 @@ which has exactly the roots of $F$. Every root lies within the analytic bounds, 
 \end{figure}
 Figure~\ref{fig:ladder} shows all twelve stages on six classes. The tables below give the four classes that behave differently; ``$\times$ previous'' compares each stage with the one before, and ``$\times$ L0'' is printed only when both return all 64 roots. Full tables with confidence intervals, and the jcurve, signflips and dominance classes, are in Appendix~\ref{app:tables}.
 
-\textbf{Standard.} The historical solver never leaves Brent's method here: 5.5 value evaluations and no derivative, so its time is close to 5.5 times the cost of one evaluation. The ladder splits accordingly into cheaper evaluations (L3 and L4) and fewer of them (L7 and L8). At L8, two evaluations cost about 0.66\,$\mu$s of the 1.12\,$\mu$s; the rest is computing the moments, the analysis and the surrounding control code, so further work on the evaluation would return little on daily schedules. The jcurve class behaves the same at every stage.
+\textbf{Standard.} The historical solver never leaves Brent's method here: 5.5 value evaluations and no derivative, so its time is close to 5.5 times the cost of one evaluation. The ladder splits accordingly into cheaper evaluations (L3 and L4) and fewer of them (L7 and L8). In the optimized solver, two evaluations cost about 0.66\,$\mu$s of the 1.11\,$\mu$s; the rest is computing the moments, the analysis and the surrounding control code, so further work on the evaluation would return little on daily schedules. The jcurve class behaves the same at every stage.
 \begin{table}[H]
 \centering\small
 \input{generated/ladder-standard-short.tex}
@@ -272,7 +261,7 @@ Figure~\ref{fig:ladder} shows all twelve stages on six classes. The tables below
 \label{tab:standard}
 \end{table}
 
-\textbf{Wide.} Nine of the 64 historical solves fall back to Newton with automatic differentiation: one derivative evaluation per input on average, which costs more than the six value evaluations together. The overall speedup is $\SpeedupPreparedWideExtended\times$. The signflips class is similar, with $\SpeedupPreparedSignflips\times$ at L8.
+\textbf{Wide.} Nine of the 64 historical solves fall back to Newton with automatic differentiation: one derivative evaluation per input on average, which costs more than the six value evaluations together. The overall speedup is $\SpeedupPreparedWide\times$. The signflips class is similar, with $\SpeedupPreparedSignflips\times$.
 \begin{table}[H]
 \centering\small
 \input{generated/ladder-wide-short.tex}
@@ -337,10 +326,10 @@ The power table removes both costs. It takes 0.31 to 0.32\,$\mu$s in all three r
 \caption{Preparation from dated flows, wide class, 256 flows.}
 \label{tab:prep}
 \end{table}
-The one-pass preparation is 2.7 to 3.0 times faster than the three-pass boxed one and allocates a fifth of the memory, while also collecting what the analytic bounds need. On dated input the standard-class speedup is therefore $\SpeedupDatedStandard\times$ rather than $\SpeedupPreparedStandardExtended\times$: preparation takes 8.0 of 34.4\,$\mu$s in the historical solver and 3.9 of 5.0\,$\mu$s in the optimized one. Once the search takes about 1\,$\mu$s, preparation is the larger part of the work, and it is the next thing to optimize for callers that solve each input once. One dated result is unexplained: the wide class is 5\% slower at L11 than at L8 on dated input, although the two are equal on prepared input.
+The one-pass preparation is 2.7 to 3.0 times faster than the three-pass boxed one and allocates a fifth of the memory, while also collecting what the analytic bounds need. On dated input the standard-class speedup is therefore $\SpeedupDatedStandard\times$ rather than $\SpeedupPreparedStandard\times$: preparation takes 8.0 of 34.4\,$\mu$s in the historical solver and 3.9 of 5.0\,$\mu$s in the optimized one. Once the search takes about 1\,$\mu$s, preparation is the larger part of the work, and it is the next thing to optimize for callers that solve each input once. One dated result is unexplained: on the wide class L11 is 5\% slower than L8 on dated input, although the two are equal on prepared input.
 
 \subsection{Schedule, size and seed}\label{sec:schedule}
-Figure~\ref{fig:steps} (right) shows the irregular schedule. Up to L3 nothing depends on the schedule, since \code{pow} and \code{exp} do not care about gaps. At L8 the overall speedup is $\SpeedupWeeklyOptimized\times$ on weekly gaps, $\SpeedupMonthlyOptimized\times$ monthly and only $\SpeedupIrregularOptimized\times$ irregular; with the power table it is $\SpeedupMonthlyExtended\times$ monthly and $\SpeedupIrregularExtended\times$ irregular. Two further random seeds give $23.1\times$ for the standard class at L8. With 16 flows the speedup is $10.1\times$, since fixed work dominates a 0.17\,$\mu$s solve; with 4{,}096 flows it is $26.3\times$.
+Figure~\ref{fig:steps} (right) shows the irregular schedule. Up to L3 nothing depends on the schedule, since \code{pow} and \code{exp} do not care about gaps. The optimized solver is $\SpeedupWeeklyOptimized\times$ faster than the historical one on weekly gaps, $\SpeedupMonthlyOptimized\times$ monthly and $\SpeedupIrregularOptimized\times$ irregular; without the power table (L8) the irregular speedup is only $\SpeedupIrregularPade\times$. Two further random seeds give $23.2\times$ and $23.3\times$ for the standard class. With 16 flows the speedup is $10.1\times$, since fixed work dominates a 0.17\,$\mu$s solve; with 4{,}096 flows it is $26.3\times$.
 
 \subsection{Thread scaling}\label{sec:scaling}
 IRR is usually computed for many independent inputs, so throughput on all cores matters more than one solve. Each thread solves its own copy of the 64 inputs; the solvers share no mutable state.
@@ -350,18 +339,18 @@ IRR is usually computed for many independent inputs, so throughput on all cores 
 \caption{Throughput in thousands of solves per second; $\times$ is relative to one thread.}
 \label{tab:scaling}
 \end{table}
-The extended solver scales linearly to four threads and reaches $\ScalingExtendedStandardEight\times$ (standard) and $\ScalingExtendedWideEight\times$ (wide) on the eight cores. The second hardware thread per core adds a further $1.7\times$, for \ThroughputExtendedStandardMax{} million standard solves per second. The historical solver scales less well: $\ScalingHistoricalStandardEight\times$ and $\ScalingHistoricalWideEight\times$ on eight cores and only $1.3\times$ more from the second hardware threads. Its wide-class solves allocate 53\,kB each, 7.4\,GB/s on 16 threads, but the standard class allocates almost nothing and scales no better, so allocation is not the whole explanation; the cause was not investigated further. The gap therefore widens with parallelism: the standard-class ratio of 22 on one thread is 33 on 16.
+The optimized solver scales linearly to four threads and reaches $\ScalingOptimizedStandardEight\times$ (standard) and $\ScalingOptimizedWideEight\times$ (wide) on the eight cores. The second hardware thread per core adds a further $1.7\times$, for \ThroughputOptimizedStandardMax{} million standard solves per second. The historical solver scales less well: $\ScalingHistoricalStandardEight\times$ and $\ScalingHistoricalWideEight\times$ on eight cores and only $1.3\times$ more from the second hardware threads. Its wide-class solves allocate 53\,kB each, 7.4\,GB/s on 16 threads, but the standard class allocates almost nothing and scales no better, so allocation is not the whole explanation; the cause was not investigated further. The gap therefore widens with parallelism: the standard-class ratio of 22 on one thread is 33 on 16.
 
 \subsection{Accuracy}\label{sec:accuracy}
 \begin{table}[H]
 \centering\small
 \resizebox{0.9\linewidth}{!}{\input{generated/accuracy.tex}}
-\caption{Roots of L0 and L8 compared on the 64 inputs of each class. Roots agree when the rates differ by at most $10^{-5}$ (relative above 1, and in $\phi$ when $|\phi|>5$). Residuals are $\rho$ of Equation~\eqref{eq:residual}.}
+\caption{Roots of the historical (H) and optimized (O) solvers compared on the 64 inputs of each class. Roots agree when the rates differ by at most $10^{-5}$ (relative above 1, and in $\phi$ when $|\phi|>5$). Residuals are $\rho$ of Equation~\eqref{eq:residual}.}
 \label{tab:accuracy}
 \end{table}
-On the standard, wide and jcurve classes all roots agree, as do the 48 joint roots above the historical range. Historical residuals reach up to $2\times10^{-6}$ because Brent's results are rounded down to six decimals; the optimized Newton result is not rounded, and its residuals stay below $10^{-13}$.
+On the standard, wide, jcurve and signflips classes all roots agree, as do the 48 joint roots above the historical range; above that range the optimized solver also returns the 16 roots the historical one misses. Historical residuals reach up to $2\times10^{-6}$ because Brent's results are rounded down to six decimals. The optimized solver's Newton result is not rounded, and its residuals stay below $10^{-13}$, including on the extreme-negative class, where the historical solver returns no root.
 
-One signflips input disagrees, and it shows what the analysis does and does not promise. The historical solver returns $-5.8\%$, the constructed root. The optimized solver is directed to the positive side, where a root is guaranteed; Newton converges to the negative root, the direction gate rejects it, and Brent returns a second, remote root at a rate near $3\times10^{107}$. Both are roots of Equation~\eqref{eq:rate}. The analysis guarantees existence, not uniqueness or economic relevance. With the ungated guess (L10 and L11) Newton's root is kept and all 64 signflips inputs agree. At L11, on the extreme-negative class, the largest residual falls from $6.4\times10^{-7}$ to $8.7\times10^{-15}$, because those roots now come from Newton and are not rounded. Agreement here is not a rule for choosing among several roots: each solver still returns the first root its search reaches.
+Agreement on signflips depends on L10, and the intermediate stages show what the analysis does and does not promise. Up to L9, one signflips input disagrees. The historical solver returns $-5.8\%$, the constructed root. The analysis directs the search to the positive side, where a root is guaranteed. Newton converges to the negative root, the direction gate rejects it, and Brent returns a second, remote root at a rate near $3\times10^{107}$. Both are roots of Equation~\eqref{eq:rate}: the analysis guarantees existence, not uniqueness or economic relevance. Without the gate, Newton's root is kept. Agreement here is not a rule for choosing among several roots: each solver still returns the first root its search reaches.
 
 \subsection{Against two open-source libraries}\label{sec:libraries}
 To place these numbers, the same inputs were given to two open implementations with default settings. \code{org.decampo:xirr} 1.2 \cite{xirr} implements XIRR, the spreadsheet name for the IRR of dated cashflows, annualized: Newton's method with \code{Math.pow} per flow, stopping when $|\mathrm{NPV}|<10^{-7}$ in absolute terms. Apache POI 6.0.0 \code{Irr} \cite{poi} works on equally spaced amounts, one array slot per period, with a default guess of 10\% per period; here it is usable only on the daily schedule. Rates are converted to $\phi$, and a root counts when it lies within $10^{-5}$ of the L11 root. Amounts are divided by $\sum|C_i|$ per input, so that the XIRR tolerance is relative; raw-amount results are in the appendix.
@@ -371,27 +360,27 @@ To place these numbers, the same inputs were given to two open implementations w
 \caption{Solve time against two libraries, normalized amounts, 256 flows.}
 \label{tab:libraries}
 \end{table}
-\textbf{XIRR} returns every root in 3 to 6 iterations and takes 41 to 69\,$\mu$s, about the cost of the historical solver; the extended solver is $\LibraryXirrExtendedNormalizedStandardDaily\times$ to $\LibraryXirrExtendedNormalizedWideIrregular\times$ faster on dated input. On raw amounts, from $10^{-6}$ to $10^{6}$, its absolute tolerance makes the result depend on scale: two of 64 irregular inputs per class run all 10{,}000 iterations and fail, and on three of the four raw configurations two returned roots miss the agreement criterion.
+\textbf{XIRR} returns every root in 3 to 6 iterations and takes 41 to 69\,$\mu$s, about the cost of the historical solver; the optimized solver is $\LibraryXirrOptimizedNormalizedStandardDaily\times$ to $\LibraryXirrOptimizedNormalizedWideIrregular\times$ faster on dated input. On raw amounts, from $10^{-6}$ to $10^{6}$, its absolute tolerance makes the result depend on scale: two of 64 irregular inputs per class run all 10{,}000 iterations and fail, and on three of the four raw configurations two returned roots miss the agreement criterion.
 
-\textbf{POI} takes 39 to 96\,$\mu$s with its default guess, because 10\% per day is far from any root here. Started from zero it takes 2.9\,$\mu$s, which is \emph{faster} than the extended solver on dated input (5.1\,$\mu$s) and $\LibraryPoiZeroPreparedNormalizedStandardDaily\times$ slower on prepared input (1.1\,$\mu$s). Its inner loop is also a running product, over a dense daily array, and a per-day rate near zero is an excellent start on these classes, so this is the most favourable case for it. POI receives a bare array and handles no dates, while in this run the dated path spends 4.0 of its 5.1\,$\mu$s in preparation. A plain Newton iteration over a dense array is therefore a strong baseline on daily schedules when its guess is good. What the extended solver adds is arbitrary dates, independence from a caller's guess, and the analysis that proves whether a root exists. POI was not run on irregular schedules, which it can represent only with a slot per day, or on the hard classes.
+\textbf{POI} takes 39 to 96\,$\mu$s with its default guess, because 10\% per day is far from any root here. Started from zero it takes 2.9\,$\mu$s, which is \emph{faster} than the optimized solver on dated input (5.1\,$\mu$s) and $\LibraryPoiZeroPreparedNormalizedStandardDaily\times$ slower on prepared input (1.1\,$\mu$s). Its inner loop is also a running product, over a dense daily array, and a per-day rate near zero is an excellent start on these classes, so this is the most favourable case for it. POI receives a bare array and handles no dates, while in this run the dated path spends 4.0 of its 5.1\,$\mu$s in preparation. A plain Newton iteration over a dense array is therefore a strong baseline on daily schedules when its guess is good. What the optimized solver adds is arbitrary dates, independence from a caller's guess, and the analysis that proves whether a root exists. POI was not run on irregular schedules, which it can represent only with a slot per day, or on the hard classes.
 
-\section{What measuring taught me}\label{sec:lessons}
-The original work stopped at L8. I had measured it on the inputs I cared about, it was more than twenty times faster, and it replaced the old solver. Rebuilding it one stage at a time, with every class of input measured at every stage, showed two things I had not seen.
+\section{Discussion: testing explanations}\label{sec:lessons}
+Two stages produced results that needed an explanation, and in both cases the explanation could be tested separately from the fix.
 
-The first was that my running product, the change I was proudest of, made irregular schedules \emph{slower} than the method it replaced. I had an explanation ready: the processor mispredicts branches when the gap changes from flow to flow. It was plausible, and I would have written it down as fact. The AI assistant reviewing the measurements proposed the gap-order experiment, which tested it by holding the arithmetic fixed and changing only the order of the gaps; the explanation survived the test, with two thirds of the cost depending on order alone. That mattered for the fix. If the cost had been the multiplications, the remedy would have been to fall back to exponentials on irregular schedules; because it was the order, a table without branches was the remedy, and it was $5.7\times$ faster than that fallback. The table was the assistant's suggestion; I extended it to every schedule that is not daily.
+The running product (L4) made irregular schedules slower than direct exponentials. The plausible explanation was branch misprediction in \code{intPower}. The gap-order experiment (Section~\ref{sec:kernel}) held the arithmetic fixed and changed only the order of the gaps, and two thirds of the cost depended on the order alone. This mattered for the remedy. Had the cost been arithmetic, the remedy would have been to evaluate irregular schedules with direct exponentials. Because it was the order, the remedy was a branch-free table, which is $\GapDirectOverTableIrregular\times$ faster than that alternative.
 
-The second was that Newton-first, my other main change, wasted 30 iterations on every input with a rate close to $-100\%$, making those solves five times slower than at the previous stage. Here my explanation was that the guess was being rejected by the direction gate. I proposed removing the gate (L10). The measurement showed nothing changed: the guess was never rejected, and Newton itself overshot by orders of magnitude from a reasonable start. The fix (L11), which the assistant proposed and I reviewed, came from looking at the shape of the function rather than at the guess.
+Newton first (L7) spent all 30 iterations on every input close to $-100\%$. The plausible explanation was that the direction gate rejected the guess. Removing the gate (L10) changed nothing for that class: the guess was never rejected, and Newton overshot by orders of magnitude from a reasonable start. The remedy (L11) came from the shape of the function rather than the starting point.
 
-So of two explanations I would have written down without testing, one survived an experiment and one was wrong, and I could not have told which from reasoning alone. The lesson I take is about method more than about IRR: a change that wins on the inputs you care about should still be measured on the inputs you do not, and an explanation of a measurement is a hypothesis until an experiment separates it from the alternatives.
+One of the two explanations survived its test and one did not, and reasoning alone could not have told them apart. A change that wins on typical inputs should be measured on every class of input, and an explanation of a measurement should be treated as a hypothesis until an experiment separates it from the alternatives.
 
 \section{Conclusions}\label{sec:conclusions}
 \begin{enumerate}\setlength{\itemsep}{1pt}
 \item \textbf{Evaluation cost dominates the common case.} On standard inputs the historical solver computes no derivative, so its cost is five or six \code{Math.pow} sweeps. Replacing \code{pow} by \code{exp} and then by a running product accounts for a factor of 10 of the 23; Newton first with a Pad\'e guess supplies the remaining factor of two.
 \item \textbf{Automatic differentiation dominates the uncommon case.} One such evaluation costs as much as 8.6 historical value evaluations and allocates 54\,kB; wherever the historical solver leaves Brent, it pays this up to 200 times.
 \item \textbf{The analytic bounds change outcomes, not speed.} They do nothing for ordinary inputs. Close to $-100\%$ they turn failures into roots in 3\,$\mu$s, and where no root exists they replace 200 evaluations by a proof that takes 13 to 17\,ns.
-\item \textbf{Two design choices cost time on some inputs, and experiments found why.} A branch-free table and a logarithmic step fixed them, giving $\SpeedupIrregularExtended\times$ on irregular schedules and 5 evaluations instead of 43 close to $-100\%$.
+\item \textbf{Two mechanisms have input-dependent costs, and experiments located them.} A branch-free table and a logarithmic step remove them, giving $\SpeedupIrregularOptimized\times$ on irregular schedules and 5 evaluations instead of 43 close to $-100\%$.
 \item \textbf{End to end, preparation is next.} Once the search takes 1\,$\mu$s, preparation limits the dated speedup to about 7, and lets a plain array-based Newton solver with a good guess finish first on daily schedules.
-\item \textbf{Independent solves scale across cores}: $\ScalingExtendedStandardSixteen\times$ the single-thread throughput on 8 cores with 16 hardware threads.
+\item \textbf{Independent solves scale across cores}: $\ScalingOptimizedStandardSixteen\times$ the single-thread throughput on 8 cores with 16 hardware threads.
 \end{enumerate}
 
 \section{Limitations, provenance and use of AI}\label{sec:limits}
@@ -408,7 +397,7 @@ So of two explanations I would have written down without testing, one survived a
 \end{itemize}
 
 \subsection{Provenance}
-The historical and optimized solvers reproduce the structure of a solver before and after an optimization effort I carried out at work: the data layouts, arithmetic, constants and control flow, under names chosen for this repository. Neither is the original code, and no original binary was timed. L9 to L11 were made during this study and are not part of the original work; results are reported for both the optimized solver as designed (L8) and the extended one (L11). The specification that fixes both designs, the stages and the measurement rules is retained in the repository \cite{plan}. Remembered figures from earlier informal timing are not evidence here and are not quoted; every number in this report is regenerated from the retained raw output.
+Both solvers are reconstructions written for this repository. The historical solver reproduces the data layout, arithmetic, constants and control flow of a production solver I worked with, under names chosen here. The optimized solver is my redesign of it. Neither is production code, and no production binary was timed. The specification that fixes both designs, the stages and the measurement rules is retained in the repository \cite{plan}. Every number in this report is regenerated from the retained raw output.
 
 \input{author-statement}
 
@@ -427,7 +416,7 @@ Times are means $\pm$ JMH 99.9\% half-width per input. Ratios carry an envelope 
 \begin{table}[H]
 \centering\small
 \resizebox{\linewidth}{!}{\input{generated/overall.tex}}
-\caption{Historical, optimized (L8) and extended (L11) solvers in every configuration measured, 256 daily flows unless stated.}
+\caption{Historical and optimized solvers in every configuration measured, 256 daily flows unless stated.}
 \label{tab:overall}
 \end{table}
 

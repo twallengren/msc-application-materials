@@ -1,0 +1,25 @@
+\begin{tabular}{@{}p{0.4\linewidth}rrl@{}}
+\toprule
+Measure (256 flows unless stated) & Historical & Optimized & Change \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Computational efficiency}} \\
+One evaluation of the sum, 365 daily flows & 6.46 $\mu$s & 0.38 $\mu$s & $17.1\times$ faster \\
+Solve, prepared input & 26.4 $\mu$s & 1.11 $\mu$s & $23.8\times$ faster \\
+Solve, from dated cashflows & 34.4 $\mu$s & 5.04 $\mu$s & $6.8\times$ faster \\
+Solve, irregular payment dates & 26.1 $\mu$s & 1.23 $\mu$s & $21.2\times$ faster \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Convergence and accuracy}} \\
+Evaluations per solve & 5.5 & 2.0 & each with derivative \\
+Largest residual $\rho$ & $4.4\times10^{-7}$ & $7.4\times10^{-14}$ & no rounding of the result \\
+Evaluations per solve, rate close to $-$100\% & 200 & 5.1 & --- \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Robustness: roots found, of 64}} \\
+Rate above the historical search range & 48 & 64 & --- \\
+Rate close to $-$100\% & 0 ($-$100\% fallback) & 64 & --- \\
+No rate exists: time to decide & 2.7 ms, fails & 17 ns, proved & no evaluations \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Scalability, ordinary cashflows}} \\
+Solves per second, 16 hardware threads & 0.355 million & 11.7 million & 33$\times$ more \\
+Gain over one thread & 8.8$\times$ & 13.1$\times$ & --- \\
+\bottomrule
+\end{tabular}
