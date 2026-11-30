@@ -1,6 +1,6 @@
 # Report build record
 
-**Verified: 23 A4 pages (18 main text, 5 appendix)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 30 November 2026. The final build has no undefined references, missing citations or overfull boxes.
+**Verified: 22 A4 pages (appendix from page 18)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 30 November 2026. The final build has no undefined references, missing citations or overfull boxes.
 
 The report covers the two solver designs, the twelve-stage ladder between them, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's account of who did what and the use of AI is `author-statement.tex`. Figures come from `scripts/analyze.py` (data) and `scripts/illustrations.py` (flowchart and existence sketch).
 

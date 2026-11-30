@@ -37,7 +37,7 @@ On ordinary cashflows the optimized solver finds the IRR of 256 flows in 1.1\,$\
 \end{center}
 
 \section{Introduction}\label{sec:intro}
-The internal rate of return is the standard measure of investment performance that accounts for when money moved as well as how much. In portfolio analytics it is one of the most heavily used calculations, and in the system I worked on, profiling showed it to be among the largest costs. It cannot be cached and combined. The net present value of a portfolio is the sum of the net present values of its positions, but the portfolio's rate is not a function of their rates. For example, consider two portfolios that each put 100 into a position returning 100\% a year and 100 into one returning 2.4\% a year. They have IRRs of 51.2\% and 26.9\%, depending only on whether the second position pays out after one year or after four. Each IRR must therefore be solved from its own cashflows, and the cost of a solve matters directly.
+The internal rate of return is the standard measure of investment performance that accounts for when money moved as well as how much. In portfolio analytics it is one of the most heavily used calculations, and in the system I worked on, profiling showed it to be among the largest costs. It cannot be cached and combined. The net present value of a portfolio is the sum of the net present values of its positions, but the portfolio's rate is not a function of their rates. Each IRR must therefore be solved from its own cashflows, and the cost of a solve matters directly.
 
 \subsection{Mathematical formulation of IRR}
 An investment is a list of cashflows $C_i$, negative when money is paid in and positive when it is paid out, at times $t_i$. Its IRR is the rate $r$ at which the net present value (NPV) is zero:
@@ -57,13 +57,7 @@ The study compares a historical solver (stage L0) with an optimized solver (stag
 \caption{The historical and optimized solvers compared, 64 inputs per row. Ordinary cashflows are the standard class, on a daily schedule unless stated. Residual $\rho$ is defined in Equation~\eqref{eq:residual}; the input classes are defined in Section~\ref{sec:inputs}.}
 \label{tab:summary}
 \end{table}
-\begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Efficiency.} Replacing \code{Math.pow} by \code{exp}, and then by a running product of integer powers of one exponential, makes an evaluation about ten times cheaper on daily schedules. Newton's method from a Pad\'e guess halves the number of evaluations. On irregular schedules the running product is slowed by branches whose outcome depends on the data, and a table of powers removes that cost.
-\item \textbf{Robustness.} Analytic bounds on the root decide existence before any search. They turn failures into roots, and they replace 200 futile iterations with a proof that no root exists.
-\item \textbf{Convergence.} Close to $-100\%$, Newton's method on the NPV overshoots by orders of magnitude. Switching to the near-linear function $\log(P/N)$ cuts the mean number of evaluations from 43, for Newton's method on the NPV followed by Brent's method, to 5.1.
-\item \textbf{Accuracy.} Where both solvers return roots, the roots agree to $10^{-5}$. On ordinary inputs the optimized solver's residuals are six to seven orders of magnitude smaller, because its result is not rounded.
-\item \textbf{Scalability.} Independent solves scale across cores, and the gap between the two solvers widens with parallelism.
-\end{itemize}
+Table~\ref{tab:summary} compares the two solvers end to end. Section~\ref{sec:ladder} attributes each difference to the stage that produces it, and Section~\ref{sec:results} gives the results class by class.
 
 \section{Problem, inputs and measurement}\label{sec:problem}
 \subsection{Conventions}
