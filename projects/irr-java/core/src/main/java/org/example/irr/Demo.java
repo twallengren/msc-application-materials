@@ -19,7 +19,7 @@ public final class Demo {
                 List.of(
                     new Cashflow(LocalDate.of(2024, 1, 1), 1),
                     new Cashflow(LocalDate.of(2025, 1, 1), 2)),
-                SolverStrategy.REVISED));
+                SolverStrategy.OPTIMIZED));
     System.out.println(
         "No root: "
             + Irr.solve(
@@ -27,6 +27,6 @@ public final class Demo {
                     new Cashflow(LocalDate.of(2024, 1, 1), 10),
                     new Cashflow(LocalDate.of(2024, 7, 1), -9),
                     new Cashflow(LocalDate.of(2025, 1, 1), 10)),
-                SolverStrategy.REVISED));
+                SolverStrategy.OPTIMIZED));
   }
 }

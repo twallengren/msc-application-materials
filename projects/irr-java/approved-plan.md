@@ -176,7 +176,7 @@ phiLower = -(D / g_l) * log(S_l / |lastFlow|)         (0 if S_l <= |lastFlow|)
 
 ## 5. Optimization ladder
 
-`Irr.Stage` exposes twelve cumulative stages. Each changes one thing relative to the stage before it. L0 is the historical solver and L11 the optimized solver; section 4 specifies the optimized solver's core, as reached at L8, and section 5.1 the last three stages. `SolverStrategy.HISTORICAL` is L0, `SolverStrategy.REVISED` is L8 and `SolverStrategy.EXTENDED` is L11 (the optimized solver).
+`Irr.Stage` exposes twelve cumulative stages. Each changes one thing relative to the stage before it. L0 is the historical solver and L11 the optimized solver; section 4 specifies the optimized solver's core, as reached at L8, and section 5.1 the last three stages. `SolverStrategy.HISTORICAL` is L0 and `SolverStrategy.OPTIMIZED` is L11.
 
 | Stage | Change from the previous stage |
 |---|---|
@@ -188,7 +188,7 @@ phiLower = -(D / g_l) * log(S_l / |lastFlow|)         (0 if S_l <= |lastFlow|)
 | L5 `SMALL_POWERS` | `intPower` with written-out cases 0 to 7 |
 | L6 `ANALYTIC_BOUNDS` | Existence analysis; Brent on the analytic bracket, started at the mapped Dietz guess or the midpoint when that is outside; ZERO and NO_SOLUTION directives. Without a guarantee Brent is skipped and Commons Newton runs alone |
 | L7 `NEWTON_FIRST` | Plans of section 4.5 with the guess waterfall minus Padé. Bundled: the guarded step-converging Newton replaces Commons Newton, with the direction gate; Brent starts from the waterfall guess and an exhausted Brent budget becomes a failure; the unguaranteed plan starts from the linear guess |
-| L8 `OPTIMIZED` | Padé(1,1) guess waterfall: section 4 exactly |
+| L8 `PADE_GUESS` | Padé(1,1) guess waterfall: section 4 exactly |
 | L9 `POWER_TABLE` | Integer powers from a table built once per evaluation |
 | L10 `TRUSTED_GUESS` | The Padé guess and the Newton root are used whatever the search direction |
 | L11 `LOG_NEWTON` | A Newton step that leaves the analytic bounds is replaced by steps on log(P/N) |

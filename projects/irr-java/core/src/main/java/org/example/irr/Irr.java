@@ -40,15 +40,15 @@ public final class Irr {
     ANALYTIC_BOUNDS,
     /** Newton first, seeded by the linear guess; Brent as fallback on the guaranteed path. */
     NEWTON_FIRST,
-    /** Pade(1,1) guess waterfall: the optimized solver as originally designed. */
-    OPTIMIZED,
-    /** Extension: integer powers from a table built once per evaluation. */
+    /** Pade(1,1) guess waterfall. */
+    PADE_GUESS,
+    /** Integer powers from a table built once per evaluation. */
     POWER_TABLE,
-    /** Extension: the Pade guess and the Newton root are used whatever the search direction. */
+    /** The Pade guess and the Newton root are used whatever the search direction. */
     TRUSTED_GUESS,
     /**
-     * Extension: when a Newton step leaves the analytic bounds, the iteration continues on log(P /
-     * N), the ratio of positive to negative discounted sums.
+     * When a Newton step leaves the analytic bounds, the iteration continues on log(P / N), the
+     * ratio of positive to negative discounted sums.
      */
     LOG_NEWTON
   }
@@ -77,8 +77,7 @@ public final class Irr {
         flows,
         switch (strategy) {
           case HISTORICAL -> Stage.HISTORICAL;
-          case REVISED -> Stage.OPTIMIZED;
-          case EXTENDED -> Stage.LOG_NEWTON;
+          case OPTIMIZED -> Stage.LOG_NEWTON;
         });
   }
 
@@ -130,7 +129,7 @@ public final class Irr {
     final Digest d;
     int values, derivatives, iterations;
 
-    /** Power table of the extension stages; null selects the recurrence with intPower. */
+    /** Power table of stages POWER_TABLE onward; null selects the recurrence with intPower. */
     double[] powers;
 
     Run(Digest d) {
@@ -150,7 +149,7 @@ public final class Irr {
         case SMALL_POWERS -> phiCascade(Npv.Phi.INCREMENTAL);
         case ANALYTIC_BOUNDS -> bounded();
         case NEWTON_FIRST -> planned(false, false, false, false);
-        case OPTIMIZED -> planned(true, false, false, false);
+        case PADE_GUESS -> planned(true, false, false, false);
         case POWER_TABLE -> planned(true, true, false, false);
         case TRUSTED_GUESS -> planned(true, true, true, false);
         case LOG_NEWTON -> planned(true, true, true, true);

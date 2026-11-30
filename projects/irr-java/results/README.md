@@ -1,6 +1,6 @@
 # Retained evidence
 
-Measured on 23 November 2026 with `scripts/study.sh full`. Each `*.metadata.json` records the environment, load average, seeds, configuration, command, working-tree state, and source and jar digests. The project was uncommitted when measured, so the source digests, not the commit field, identify the implementation. The jar digest is that of the jar that was timed; a later rebuild from the same sources has a different digest.
+Measured on 23 November 2026 with `scripts/study.sh full`. Each `*.metadata.json` records the environment, load average, seeds, configuration, command, working-tree state, and source and jar digests. The project was uncommitted when measured, so the source digests, not the commit field, identify the implementation. The jar digest is that of the jar that was timed; a later rebuild from the same sources has a different digest. After the measurements, some stage and solver identifiers were renamed in the source and, by the same mechanical substitution, in these files; no measured value changed. The recorded source digests are of the sources before that rename.
 
 Every full configuration uses three forks, five one-second warmups, five one-second measurements and `-prof gc`. Each invocation processes 64 inputs; times are per input. Unless stated: 256 flows, daily schedule, seed 42.
 

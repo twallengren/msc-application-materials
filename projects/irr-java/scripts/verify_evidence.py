@@ -17,14 +17,14 @@ FULL_FILES={'kernel-size':5*5,           # 5 daily sizes x 5 calls
             'overall-seeds':2*3,         # 2 seeds x 3 ends, standard, prepared
             'overall-size':2*3,          # 2 sizes x 3 ends, standard, prepared
             'library-daily':2*2*6,       # 2 families x 2 amounts x 6 solvers (daily schedule)
-            'library-irregular':2*2*3,   # 2 families x 2 amounts x HISTORICAL, EXTENDED, XIRR (irregular schedule)
+            'library-irregular':2*2*3,   # 2 families x 2 amounts x HISTORICAL, OPTIMIZED, XIRR (irregular schedule)
             **{f'scaling-t{t}':2*2 for t in (1,2,4,8,16)}}  # 2 families x 2 ends, t threads
 SMOKE_FILES={'smoke-kernel':12,'smoke-prep':2,'smoke-ladder':7*12*2,'smoke-scaling':2*2,'smoke-library-daily':2*2*6,'smoke-library-irregular':2*2*3}
 # LibraryBench solvers per schedule; LibraryDiagnostics.java runs the same matrix on n256, seed 42, 64 inputs.
 LIB_FAMILIES=('standard','wide')
 LIB_AMOUNTS=('NORMALIZED','RAW')
-LIB_SOLVERS={'DAILY':['HISTORICAL','EXTENDED','EXTENDED_PREPARED','XIRR','POI_IRR','POI_IRR_ZERO_GUESS'],'IRREGULAR':['HISTORICAL','EXTENDED','XIRR']}
-LIB_AGREE=1e-5  # a root agrees with EXTENDED when |phi - phi_EXTENDED| <= 1e-5
+LIB_SOLVERS={'DAILY':['HISTORICAL','OPTIMIZED','OPTIMIZED_PREPARED','XIRR','POI_IRR','POI_IRR_ZERO_GUESS'],'IRREGULAR':['HISTORICAL','OPTIMIZED','XIRR']}
+LIB_AGREE=1e-5  # a root agrees with OPTIMIZED when |phi - phi_OPTIMIZED| <= 1e-5
 LIB_FILE_SCHEDULE={'library-daily':'DAILY','library-irregular':'IRREGULAR','smoke-library-daily':'DAILY','smoke-library-irregular':'IRREGULAR'}
 LIB_ROWS=sum(len(v) for v in LIB_SOLVERS.values())*len(LIB_FAMILIES)*len(LIB_AMOUNTS)*64
 # LadderDiagnostics.java main(): the matrix of (frequency, configuration, seed, family) cases, each with 12 stages and 64 inputs.
@@ -33,10 +33,10 @@ CASES=({('DAILY','n256','42',f) for f in FAMILIES}
        |{('DAILY','n256',s,'standard') for s in ('20261122','8675309')}
        |{(f,'n256','42','standard') for f in ('WEEKLY','MONTHLY','IRREGULAR')}
        |{('DAILY',c,'42','standard') for c in ('n16','n4096')})
-STAGES=['HISTORICAL','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE','PHI_DIRECT','INCREMENTAL','SMALL_POWERS','ANALYTIC_BOUNDS','NEWTON_FIRST','OPTIMIZED',
+STAGES=['HISTORICAL','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE','PHI_DIRECT','INCREMENTAL','SMALL_POWERS','ANALYTIC_BOUNDS','NEWTON_FIRST','PADE_GUESS',
         'POWER_TABLE','TRUSTED_GUESS','LOG_NEWTON']
 ANALYSED=STAGES[6:]  # stages with the existence analysis
-PLANNED=STAGES[8:]   # OPTIMIZED and the extensions
+PLANNED=STAGES[8:]   # PADE_GUESS and later stages
 DIAG_ROWS=len(CASES)*len(STAGES)*64
 ROOT_STATUS=('CONVERGED','RATE_UNREPRESENTABLE')
 TARGET_FAMILIES=('standard','wide','jcurve','extreme-positive','extreme-negative')
@@ -110,8 +110,8 @@ with (root/'results/library-diagnostics.csv').open() as f:
         lib[(r['amounts'],r['family'],r['frequency'],r['solver'])].append(r)
         if r['status']=='ROOT':
             assert math.isfinite(float(r['phi'])) and float(r['residual'])<1e-4,r
-            assert math.isfinite(float(r['phi_diff_extended'])),r
-        if r['solver'] in ('EXTENDED','EXTENDED_PREPARED'):assert r['status']=='ROOT' and float(r['residual'])<1e-8,r
+            assert math.isfinite(float(r['phi_diff_optimized'])),r
+        if r['solver'] in ('OPTIMIZED','OPTIMIZED_PREPARED'):assert r['status']=='ROOT' and float(r['residual'])<1e-8,r
         assert (r['iterations']!='')==(r['solver']=='XIRR'),r
 assert lib_n==LIB_ROWS,(lib_n,LIB_ROWS)
 assert set(lib)=={(a,f,q,v) for a in LIB_AMOUNTS for q,vs in LIB_SOLVERS.items() for f in LIB_FAMILIES for v in vs} and all(sorted(int(c['index']) for c in v)==list(range(64)) for v in lib.values()),'incomplete library matrix'
@@ -121,10 +121,10 @@ print(f'{returned} returned roots have finite phi and residual < 1e-4 (< 1e-8 on
       f'{no_solution} dominance outcomes from ANALYTIC_BOUNDS on are NO_SOLUTION with zero evaluations; '
       f'{far_negative} extreme-negative solves at LOG_NEWTON finish on Newton within 10 iterations; '
       f'{paired} inputs agree between HISTORICAL and PRIMITIVE_ARRAYS.')
-print(f'{lib_n} library outcome rows; every ROOT row has a finite phi and residual < 1e-4. Agreeing = |dphi| <= {LIB_AGREE:g} from EXTENDED. Per cell of 64 inputs:')
+print(f'{lib_n} library outcome rows; every ROOT row has a finite phi and residual < 1e-4. Agreeing = |dphi| <= {LIB_AGREE:g} from OPTIMIZED. Per cell of 64 inputs:')
 for (amounts,family,frequency,solver),cs in sorted(lib.items()):
-    roots_=[c for c in cs if c['status']=='ROOT'];agree=sum(float(c['phi_diff_extended'])<=LIB_AGREE for c in roots_)
-    dphi=max((float(c['phi_diff_extended']) for c in roots_),default=math.nan);res=max((float(c['residual']) for c in roots_),default=math.nan)
+    roots_=[c for c in cs if c['status']=='ROOT'];agree=sum(float(c['phi_diff_optimized'])<=LIB_AGREE for c in roots_)
+    dphi=max((float(c['phi_diff_optimized']) for c in roots_),default=math.nan);res=max((float(c['residual']) for c in roots_),default=math.nan)
     it=[int(c['iterations']) for c in cs if c['iterations']!='']
     extra=f"  iterations mean {sum(it)/len(it):.1f} max {max(it)}" if it else ''
     print(f"  {amounts:10s} {family:8s} {frequency:9s} {solver:19s} returned {len(roots_):2d} agreeing {agree:2d} failed/exception {len(cs)-len(roots_):2d}  max|dphi| {dphi:.2e}  max residual {res:.2e}{extra}")

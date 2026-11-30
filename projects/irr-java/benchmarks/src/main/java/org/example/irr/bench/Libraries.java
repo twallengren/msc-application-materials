@@ -24,11 +24,12 @@ public final class Libraries {
 
   public enum Solver {
     HISTORICAL,
-    EXTENDED,
+    OPTIMIZED,
     /**
-     * Extended solver on input prepared in setup: the partner for POI, which pays no date handling.
+     * Optimized solver on input prepared in setup: the partner for POI, which pays no date
+     * handling.
      */
-    EXTENDED_PREPARED,
+    OPTIMIZED_PREPARED,
     /** org.decampo:xirr with its default configuration. */
     XIRR,
     /** Apache POI Irr.irr(double[]): guess 0.1 per period. */
@@ -179,8 +180,8 @@ public final class Libraries {
       double phi =
           switch (solver) {
             case HISTORICAL -> resultPhi(Irr.solve(in.flows(), SolverStrategy.HISTORICAL));
-            case EXTENDED -> resultPhi(Irr.solve(in.flows(), SolverStrategy.EXTENDED));
-            case EXTENDED_PREPARED -> resultPhi(Irr.solve(in.prepared()));
+            case OPTIMIZED -> resultPhi(Irr.solve(in.flows(), SolverStrategy.OPTIMIZED));
+            case OPTIMIZED_PREPARED -> resultPhi(Irr.solve(in.prepared()));
             case XIRR -> throw new AssertionError();
             case POI_IRR -> phiFromPoi(poi(in.daily(), 0.1), in.days());
             case POI_IRR_ZERO_GUESS -> phiFromPoi(poi(in.daily(), 0.0), in.days());

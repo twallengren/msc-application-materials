@@ -37,7 +37,7 @@ assert json.loads(Path(f'results/{sys.argv[1]}.json').read_text()),sys.argv[1]
 PY
 }
 base='-p configuration=n256 -p frequency=DAILY -p seed=42'
-ends='-p stage=HISTORICAL,OPTIMIZED,LOG_NEWTON'
+ends='-p stage=HISTORICAL,PADE_GUESS,LOG_NEWTON'
 four='-p frequency=DAILY,WEEKLY,MONTHLY,IRREGULAR'
 # The library group: POI takes equally spaced periods, so it runs on the daily schedule only.
 # Arguments: file prefix, then JMH options shared by both invocations.
@@ -45,8 +45,8 @@ library_runs() {
  prefix=$1; shift
  lib='-p configuration=n256 -p seed=42 -p family=standard,wide -p amounts=NORMALIZED,RAW'
  [ "$prefix" = smoke- ] && lib='-p configuration=n16 -p seed=42 -p family=standard,wide -p amounts=NORMALIZED,RAW'
- run ${prefix}library-daily '.*LibraryBench.solve' $lib -p frequency=DAILY -p solver=HISTORICAL,EXTENDED,EXTENDED_PREPARED,XIRR,POI_IRR,POI_IRR_ZERO_GUESS "$@"
- run ${prefix}library-irregular '.*LibraryBench.solve' $lib -p frequency=IRREGULAR -p solver=HISTORICAL,EXTENDED,XIRR "$@"
+ run ${prefix}library-daily '.*LibraryBench.solve' $lib -p frequency=DAILY -p solver=HISTORICAL,OPTIMIZED,OPTIMIZED_PREPARED,XIRR,POI_IRR,POI_IRR_ZERO_GUESS "$@"
+ run ${prefix}library-irregular '.*LibraryBench.solve' $lib -p frequency=IRREGULAR -p solver=HISTORICAL,OPTIMIZED,XIRR "$@"
 }
 library_diagnostics() {
  java -Xmx512m -cp "$jar" org.example.irr.bench.LibraryDiagnostics > results/library-diagnostics.csv

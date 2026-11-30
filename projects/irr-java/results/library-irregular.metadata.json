@@ -92,7 +92,7 @@
     "-p",
     "frequency=IRREGULAR",
     "-p",
-    "solver=HISTORICAL,EXTENDED,XIRR",
+    "solver=HISTORICAL,OPTIMIZED,XIRR",
     "-prof",
     "gc",
     "-rf",

@@ -134,7 +134,10 @@ public final class Npv {
         return new Evaluation(npv, -dn);
       }
     },
-    /** Gap recurrence with written-out small powers: the optimized evaluator. */
+    /**
+     * Gap recurrence with written-out small powers; the optimized solver uses it on daily
+     * schedules.
+     */
     INCREMENTAL {
       @Override
       public double value(Digest d, double phi) {

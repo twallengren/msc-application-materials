@@ -268,7 +268,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 169.13727314396596,
@@ -974,7 +974,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 15590.928481023775,

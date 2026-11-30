@@ -157,7 +157,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n16, family = standard, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n16, family = standard, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 16.67% complete, ETA 00:02:35
 # Fork: 1 of 3
@@ -597,7 +597,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.count":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n4096, family = standard, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n4096, family = standard, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 66.67% complete, ETA 00:01:02
 # Fork: 1 of 3
@@ -870,11 +870,11 @@ LadderBench.prepared:gc.alloc.rate                   n16  standard        DAILY 
 LadderBench.prepared:gc.alloc.rate.norm              n16  standard        DAILY      42  HISTORICAL  avgt   15     184.012 ±    0.001    B/op
 LadderBench.prepared:gc.count                        n16  standard        DAILY      42  HISTORICAL  avgt   15       9.000             counts
 LadderBench.prepared:gc.time                         n16  standard        DAILY      42  HISTORICAL  avgt   15      16.000                 ms
-LadderBench.prepared                                 n16  standard        DAILY      42   OPTIMIZED  avgt   15     169.137 ±    1.082   ns/op
-LadderBench.prepared:gc.alloc.rate                   n16  standard        DAILY      42   OPTIMIZED  avgt   15     676.512 ±    4.311  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm              n16  standard        DAILY      42   OPTIMIZED  avgt   15     120.001 ±    0.001    B/op
-LadderBench.prepared:gc.count                        n16  standard        DAILY      42   OPTIMIZED  avgt   15      69.000             counts
-LadderBench.prepared:gc.time                         n16  standard        DAILY      42   OPTIMIZED  avgt   15      34.000                 ms
+LadderBench.prepared                                 n16  standard        DAILY      42   PADE_GUESS  avgt   15     169.137 ±    1.082   ns/op
+LadderBench.prepared:gc.alloc.rate                   n16  standard        DAILY      42   PADE_GUESS  avgt   15     676.512 ±    4.311  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm              n16  standard        DAILY      42   PADE_GUESS  avgt   15     120.001 ±    0.001    B/op
+LadderBench.prepared:gc.count                        n16  standard        DAILY      42   PADE_GUESS  avgt   15      69.000             counts
+LadderBench.prepared:gc.time                         n16  standard        DAILY      42   PADE_GUESS  avgt   15      34.000                 ms
 LadderBench.prepared                                 n16  standard        DAILY      42  LOG_NEWTON  avgt   15     169.457 ±    1.642   ns/op
 LadderBench.prepared:gc.alloc.rate                   n16  standard        DAILY      42  LOG_NEWTON  avgt   15     675.265 ±    6.517  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm              n16  standard        DAILY      42  LOG_NEWTON  avgt   15     120.001 ±    0.001    B/op
@@ -884,10 +884,10 @@ LadderBench.prepared                               n4096  standard        DAILY 
 LadderBench.prepared:gc.alloc.rate                 n4096  standard        DAILY      42  HISTORICAL  avgt   15       0.435 ±    0.001  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm            n4096  standard        DAILY      42  HISTORICAL  avgt   15     186.755 ±    0.007    B/op
 LadderBench.prepared:gc.count                      n4096  standard        DAILY      42  HISTORICAL  avgt   15         ≈ 0             counts
-LadderBench.prepared                               n4096  standard        DAILY      42   OPTIMIZED  avgt   15   15590.928 ±   97.481   ns/op
-LadderBench.prepared:gc.alloc.rate                 n4096  standard        DAILY      42   OPTIMIZED  avgt   15       7.346 ±    0.046  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm            n4096  standard        DAILY      42   OPTIMIZED  avgt   15     120.107 ±    0.001    B/op
-LadderBench.prepared:gc.count                      n4096  standard        DAILY      42   OPTIMIZED  avgt   15         ≈ 0             counts
+LadderBench.prepared                               n4096  standard        DAILY      42   PADE_GUESS  avgt   15   15590.928 ±   97.481   ns/op
+LadderBench.prepared:gc.alloc.rate                 n4096  standard        DAILY      42   PADE_GUESS  avgt   15       7.346 ±    0.046  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm            n4096  standard        DAILY      42   PADE_GUESS  avgt   15     120.107 ±    0.001    B/op
+LadderBench.prepared:gc.count                      n4096  standard        DAILY      42   PADE_GUESS  avgt   15         ≈ 0             counts
 LadderBench.prepared                               n4096  standard        DAILY      42  LOG_NEWTON  avgt   15   15572.384 ±   85.600   ns/op
 LadderBench.prepared:gc.alloc.rate                 n4096  standard        DAILY      42  LOG_NEWTON  avgt   15       7.354 ±    0.040  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm            n4096  standard        DAILY      42  LOG_NEWTON  avgt   15     120.107 ±    0.001    B/op

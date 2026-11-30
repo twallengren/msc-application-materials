@@ -82,7 +82,7 @@ class ParityTest {
               String label = family + " " + f + "/" + j[1] + "/seed" + j[2] + "/idx" + j[3];
               var flows = Synthetic.corpusCase(f, (int) j[1], 0, j[2], (int) j[3], family);
               IrrResult h = Irr.solve(flows, Irr.Stage.HISTORICAL);
-              IrrResult o = Irr.solve(flows, Irr.Stage.OPTIMIZED);
+              IrrResult o = Irr.solve(flows, Irr.Stage.LOG_NEWTON);
               if (h.status() == IrrResult.Status.MINUS_ONE_FALLBACK) count(family, "histMinusOne");
               String category;
               if (h.hasRoot() && o.hasRoot()) {

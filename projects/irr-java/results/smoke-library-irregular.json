@@ -186,7 +186,7 @@
             "family" : "standard",
             "frequency" : "IRREGULAR",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 898.6702772814733,
@@ -643,7 +643,7 @@
             "family" : "wide",
             "frequency" : "IRREGULAR",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 1073.327969269103,
@@ -1074,7 +1074,7 @@
             "family" : "standard",
             "frequency" : "IRREGULAR",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 936.4342533629078,
@@ -1531,7 +1531,7 @@
             "family" : "wide",
             "frequency" : "IRREGULAR",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 1055.445607028754,

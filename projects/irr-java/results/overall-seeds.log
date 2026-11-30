@@ -151,7 +151,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = standard, frequency = DAILY, seed = 20261122, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = standard, frequency = DAILY, seed = 20261122, stage = PADE_GUESS)
 
 # Run progress: 16.67% complete, ETA 00:02:36
 # Fork: 1 of 3
@@ -589,7 +589,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = standard, frequency = DAILY, seed = 8675309, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = standard, frequency = DAILY, seed = 8675309, stage = PADE_GUESS)
 
 # Run progress: 66.67% complete, ETA 00:01:02
 # Fork: 1 of 3
@@ -894,11 +894,11 @@ LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY 
 LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY  20261122  HISTORICAL  avgt   15    184.172 ±   0.005    B/op
 LadderBench.prepared:gc.count                       n256  standard        DAILY  20261122  HISTORICAL  avgt   15      3.000            counts
 LadderBench.prepared:gc.time                        n256  standard        DAILY  20261122  HISTORICAL  avgt   15      6.000                ms
-LadderBench.prepared                                n256  standard        DAILY  20261122   OPTIMIZED  avgt   15   1086.828 ±   3.238   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY  20261122   OPTIMIZED  avgt   15    105.285 ±   0.311  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY  20261122   OPTIMIZED  avgt   15    120.007 ±   0.001    B/op
-LadderBench.prepared:gc.count                       n256  standard        DAILY  20261122   OPTIMIZED  avgt   15      9.000            counts
-LadderBench.prepared:gc.time                        n256  standard        DAILY  20261122   OPTIMIZED  avgt   15      5.000                ms
+LadderBench.prepared                                n256  standard        DAILY  20261122   PADE_GUESS  avgt   15   1086.828 ±   3.238   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY  20261122   PADE_GUESS  avgt   15    105.285 ±   0.311  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY  20261122   PADE_GUESS  avgt   15    120.007 ±   0.001    B/op
+LadderBench.prepared:gc.count                       n256  standard        DAILY  20261122   PADE_GUESS  avgt   15      9.000            counts
+LadderBench.prepared:gc.time                        n256  standard        DAILY  20261122   PADE_GUESS  avgt   15      5.000                ms
 LadderBench.prepared                                n256  standard        DAILY  20261122  LOG_NEWTON  avgt   15   1082.536 ±   7.107   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY  20261122  LOG_NEWTON  avgt   15    105.706 ±   0.691  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY  20261122  LOG_NEWTON  avgt   15    120.007 ±   0.001    B/op
@@ -909,11 +909,11 @@ LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY 
 LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY   8675309  HISTORICAL  avgt   15    184.176 ±   0.001    B/op
 LadderBench.prepared:gc.count                       n256  standard        DAILY   8675309  HISTORICAL  avgt   15      3.000            counts
 LadderBench.prepared:gc.time                        n256  standard        DAILY   8675309  HISTORICAL  avgt   15      6.000                ms
-LadderBench.prepared                                n256  standard        DAILY   8675309   OPTIMIZED  avgt   15   1110.606 ±  13.349   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY   8675309   OPTIMIZED  avgt   15    103.043 ±   1.212  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY   8675309   OPTIMIZED  avgt   15    120.008 ±   0.001    B/op
-LadderBench.prepared:gc.count                       n256  standard        DAILY   8675309   OPTIMIZED  avgt   15      9.000            counts
-LadderBench.prepared:gc.time                        n256  standard        DAILY   8675309   OPTIMIZED  avgt   15      6.000                ms
+LadderBench.prepared                                n256  standard        DAILY   8675309   PADE_GUESS  avgt   15   1110.606 ±  13.349   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY   8675309   PADE_GUESS  avgt   15    103.043 ±   1.212  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY   8675309   PADE_GUESS  avgt   15    120.008 ±   0.001    B/op
+LadderBench.prepared:gc.count                       n256  standard        DAILY   8675309   PADE_GUESS  avgt   15      9.000            counts
+LadderBench.prepared:gc.time                        n256  standard        DAILY   8675309   PADE_GUESS  avgt   15      6.000                ms
 LadderBench.prepared                                n256  standard        DAILY   8675309  LOG_NEWTON  avgt   15   1101.272 ±   5.251   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256  standard        DAILY   8675309  LOG_NEWTON  avgt   15    103.906 ±   0.494  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256  standard        DAILY   8675309  LOG_NEWTON  avgt   15    120.008 ±   0.001    B/op

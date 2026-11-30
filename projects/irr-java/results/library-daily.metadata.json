@@ -92,7 +92,7 @@
     "-p",
     "frequency=DAILY",
     "-p",
-    "solver=HISTORICAL,EXTENDED,EXTENDED_PREPARED,XIRR,POI_IRR,POI_IRR_ZERO_GUESS",
+    "solver=HISTORICAL,OPTIMIZED,OPTIMIZED_PREPARED,XIRR,POI_IRR,POI_IRR_ZERO_GUESS",
     "-prof",
     "gc",
     "-rf",

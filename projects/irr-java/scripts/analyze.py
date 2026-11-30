@@ -26,7 +26,7 @@ FULL_FILES={'kernel-size':5*5,           # 5 daily sizes x 5 calls
             'overall-seeds':2*3,         # 2 seeds x 3 ends, standard, prepared
             'overall-size':2*3,          # 2 sizes x 3 ends, standard, prepared
             'library-daily':2*2*6,       # 2 families x 2 amounts x 6 solvers
-            'library-irregular':2*2*3}   # 2 families x 2 amounts x HISTORICAL, EXTENDED, XIRR
+            'library-irregular':2*2*3}   # 2 families x 2 amounts x HISTORICAL, OPTIMIZED, XIRR
 SMOKE_FILES={'smoke-kernel':12,'smoke-prep':2,'smoke-ladder':7*12*2,'smoke-library-daily':2*2*6,'smoke-library-irregular':2*2*3}
 OPTIONAL_IN_SMOKE=('smoke-library-daily','smoke-library-irregular')  # a smoke run may predate the library group
 # Thread-scaling files hold throughput (ops/s), read separately: 2 families x 2 ends per thread count.
@@ -34,7 +34,7 @@ THREADS=[2] if '--smoke' in sys.argv else [1,2,4,8,16]
 SCALING_FILES={t:('smoke-scaling' if '--smoke' in sys.argv else f'scaling-t{t}') for t in THREADS}
 # LadderDiagnostics.java: 7 families, 2 further seeds, 3 further schedules, 2 further sizes; 12 stages; 64 inputs.
 DIAG_ROWS=(7+2+3+2)*12*64
-STAGES=['HISTORICAL','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE','PHI_DIRECT','INCREMENTAL','SMALL_POWERS','ANALYTIC_BOUNDS','NEWTON_FIRST','OPTIMIZED',
+STAGES=['HISTORICAL','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE','PHI_DIRECT','INCREMENTAL','SMALL_POWERS','ANALYTIC_BOUNDS','NEWTON_FIRST','PADE_GUESS',
         'POWER_TABLE','TRUSTED_GUESS','LOG_NEWTON']
 LABELS=['L0 Historical','L1 Primitive arrays','L2 Analytic derivative','L3 Exp in $\\phi$','L4 Running product',
         'L5 Small powers','L6 Analytic bounds','L7 Newton first','L8 Padé guess','L9 Power table','L10 Ungated guess','L11 Log-form step']
@@ -125,8 +125,8 @@ def mean(cs,k):return sum(int(c[k]) for c in cs)/len(cs)
 def all_roots(r):return roots(rows_for(r))==64
 
 # Library outcomes (LibraryDiagnostics.java): n256, seed 42, 64 inputs per (amounts, family, schedule, solver).
-LIB_SOLVERS=['HISTORICAL','EXTENDED','EXTENDED_PREPARED','XIRR','POI_IRR','POI_IRR_ZERO_GUESS']
-LIB_AGREE=1e-5  # a root agrees when |phi - phi_EXTENDED| <= 1e-5
+LIB_SOLVERS=['HISTORICAL','OPTIMIZED','OPTIMIZED_PREPARED','XIRR','POI_IRR','POI_IRR_ZERO_GUESS']
+LIB_AGREE=1e-5  # a root agrees when |phi - phi_OPTIMIZED| <= 1e-5
 libdiag=defaultdict(list)
 LIB_DIAG=ROOT/'results/library-diagnostics.csv'
 if LIB_DIAG.exists() or not SMOKE:
@@ -137,8 +137,8 @@ def lib_cases(amounts,family,frequency,solver):
     if len(cs)!=64:raise SystemExit(f'Missing library diagnostics {(amounts,family,frequency,solver)}')
     return cs
 def lib_returned(*key):return sum(c['status']=='ROOT' for c in lib_cases(*key))
-def lib_agreeing(*key):return sum(c['status']=='ROOT' and float(c['phi_diff_extended'])<=LIB_AGREE for c in lib_cases(*key))
-def lib_max_dphi(*key):return max((float(c['phi_diff_extended']) for c in lib_cases(*key) if c['status']=='ROOT'),default=math.nan)
+def lib_agreeing(*key):return sum(c['status']=='ROOT' and float(c['phi_diff_optimized'])<=LIB_AGREE for c in lib_cases(*key))
+def lib_max_dphi(*key):return max((float(c['phi_diff_optimized']) for c in lib_cases(*key) if c['status']=='ROOT'),default=math.nan)
 def lib_iterations(*key):return [int(c['iterations']) for c in lib_cases(*key) if c['iterations']!='']
 
 # ---------- formatting helpers ----------
@@ -259,10 +259,10 @@ for stage,label in zip(STAGES,LABELS):
     body.append(f"{label} & "+' & '.join(cells))
 table('ladder-schedule.tex','lrrrr',r'Stage & Daily ($\mu$s) & Weekly ($\mu$s) & Monthly ($\mu$s) & Irregular ($\mu$s)',body)
 
-# ---------- 7. overall: historical, optimized (L8), extended (L11) ----------
+# ---------- 7. overall: historical (L0) against optimized (L11) ----------
 body=[];pairs={}  # (kind,family,end)->(H,X) where both sides return 64/64 roots
 def overall(label,method,family,**over):
-    h=lad(method,family,'HISTORICAL',**over);o=lad(method,family,'OPTIMIZED',**over);e=lad(method,family,LAST,**over)
+    h=lad(method,family,'HISTORICAL',**over);o=lad(method,family,'PADE_GUESS',**over);e=lad(method,family,LAST,**over)
     ch,co,ce=rows_for(h),rows_for(o),rows_for(e)
     go=roots(ch)==64 and roots(co)==64;ge=roots(ch)==64 and roots(ce)==64
     body.append(f"{label} & {tm(h)} & {tm(e)} & {rt(h,e,ge)} & {roots(ch)} / {roots(ce)}")
@@ -391,7 +391,7 @@ def libkey(amounts,family,frequency,solver):
     return dict(configuration=BASE,seed='42',amounts=amounts,family=family,frequency=frequency,solver=solver)
 def libr(*key):return row('LibraryBench.solve',**libkey(*key))
 lib_ratios=[];lib_counts=[]  # ratios only where both sides have 64 agreeing roots; counts per cell
-if have('LibraryBench.solve',**libkey('NORMALIZED','standard','DAILY','EXTENDED')):
+if have('LibraryBench.solve',**libkey('NORMALIZED','standard','DAILY','OPTIMIZED')):
     body=[];obody=[]
     for amounts in ('NORMALIZED','RAW'):
         for family in ('standard','wide'):
@@ -408,11 +408,11 @@ if have('LibraryBench.solve',**libkey('NORMALIZED','standard','DAILY','EXTENDED'
                 xk=(amounts,family,f,'XIRR');its=lib_iterations(*xk)
                 obody.append(f"{cell} & "+'/'.join(ret)+f" & {sci(lib_max_dphi(*xk))} & {sum(its)/len(its):.1f} & {max(its)}")
                 lib_counts+=[(f'LibraryXirrReturned{tag}',lib_returned(*xk),f'XIRR roots returned of 64, {cell}'),
-                             (f'LibraryXirrAgreeing{tag}',lib_agreeing(*xk),f'XIRR roots within {LIB_AGREE:g} of EXTENDED in phi, of 64, {cell}'),
+                             (f'LibraryXirrAgreeing{tag}',lib_agreeing(*xk),f'XIRR roots within {LIB_AGREE:g} of OPTIMIZED in phi, of 64, {cell}'),
                              (f'LibraryXirrIterationsMax{tag}',max(its),f'maximum XIRR Newton iterations, {cell}'),
                              (f'LibraryXirrIterationsMean{tag}',round(sum(its)/len(its),1),f'mean XIRR Newton iterations, {cell}')]
                 full=lambda solver:solver in r and lib_agreeing(amounts,family,f,solver)==64
-                for solver,den,name in (('XIRR','EXTENDED','XirrOptimized'),('POI_IRR_ZERO_GUESS','EXTENDED','PoiZeroOptimized'),('POI_IRR_ZERO_GUESS','EXTENDED_PREPARED','PoiZeroPrepared')):
+                for solver,den,name in (('XIRR','OPTIMIZED','XirrOptimized'),('POI_IRR_ZERO_GUESS','OPTIMIZED','PoiZeroOptimized'),('POI_IRR_ZERO_GUESS','OPTIMIZED_PREPARED','PoiZeroPrepared')):
                     if full(solver) and full(den):
                         lib_ratios.append((f'Library{name}{tag}',r[solver],r[den],f'library time ratio {solver}/{den}, {cell} (64/64 agreeing roots both sides)'))
     table('library.tex','lrrrrrrr',r'Amounts, class, schedule & Historical ($\mu$s) & Optimized, dated ($\mu$s) & Optimized, prepared ($\mu$s) & XIRR ($\mu$s) & POI IRR ($\mu$s) & POI IRR, guess 0 ($\mu$s) & Agreeing roots/64 (same order)',body)
@@ -539,7 +539,7 @@ for family,stage,_ in SERIES:
         if t!=t0:macro(f'Scaling{tag}{NUMBER[t]}',scaling[(t,family,stage)][0]/scaling[(t0,family,stage)][0],f'throughput on {t} threads / on {t0}, {stage}, {family}')
     macro(f'Throughput{tag}Max',max(scaling[(t,family,stage)][0] for t in THREADS)/1e6,f'highest throughput, million solves per second, {stage}, {family}',3)
 for label,(h,o,e,go,ge) in schedule_pairs.items():
-    if go:macro_ratio(f'Speedup{label}Pade',h,o,f'prepared historical/OPTIMIZED time ratio, standard, {label.lower()}')
+    if go:macro_ratio(f'Speedup{label}Pade',h,o,f'prepared historical/PADE_GUESS time ratio, standard, {label.lower()}')
     if ge:macro_ratio(f'Speedup{label}Optimized',h,e,f'prepared historical/{LAST} time ratio, standard, {label.lower()}')
 if have('KernelBench.evaluate',**{**base,'frequency':'IRREGULAR_SORTED'},call='PHI_INCREMENTAL_VALUE'):
     macro_ratio('GapRandomOverSorted',kern('PHI_INCREMENTAL_VALUE',frequency='IRREGULAR'),kern('PHI_INCREMENTAL_VALUE',frequency='IRREGULAR_SORTED'),'small-power kernel time, random gap order / ascending gap order')
@@ -557,14 +557,14 @@ for (kind,family,end),(h,o) in pairs.items():
     macro_ratio(f"Speedup{kind}{CAMEL[family]}{'' if end=='Optimized' else end}",h,o,f'{kind.lower()} historical/{end.lower()} time ratio, {fam(family)} (64/64 roots both sides)')
 for family in FAMILIES:
     macro(f'RootsHistorical{CAMEL[family]}',roots(rows_for(lad('prepared',family,'HISTORICAL'))),f'roots returned of 64 by HISTORICAL, {fam(family)}')
-    macro(f'RootsPade{CAMEL[family]}',roots(rows_for(lad('prepared',family,'OPTIMIZED'))),f'roots returned of 64 by OPTIMIZED, {fam(family)}')
+    macro(f'RootsPade{CAMEL[family]}',roots(rows_for(lad('prepared',family,'PADE_GUESS'))),f'roots returned of 64 by PADE_GUESS, {fam(family)}')
 for family in FAMILIES:
     macro(f'RootsOptimized{CAMEL[family]}',roots(rows_for(lad('prepared',family,LAST))),f'roots returned of 64 by {LAST}, {fam(family)}')
 for family in ('extreme-negative','extreme-positive','wide'):
-    for stage,tag in (('OPTIMIZED','Pade'),(LAST,'Optimized')):
+    for stage,tag in (('PADE_GUESS','Pade'),(LAST,'Optimized')):
         cs=rows_for(lad('prepared',family,stage))
         macro(f'MeanEvaluations{CAMEL[family]}{tag}',mean(cs,'values')+mean(cs,'derivatives'),f'mean evaluations per solve, {stage}, {fam(family)}',1)
-for stage,tag in (('HISTORICAL','Historical'),('OPTIMIZED','Pade'),(LAST,'Optimized')):
+for stage,tag in (('HISTORICAL','Historical'),('PADE_GUESS','Pade'),(LAST,'Optimized')):
     cs=rows_for(lad('prepared','standard',stage))
     macro(f'MeanValuesStandard{tag}',mean(cs,'values'),f'mean value-only evaluations per solve, {stage}, standard',1)
     macro(f'MeanDerivativesStandard{tag}',mean(cs,'derivatives'),f'mean value-plus-derivative evaluations per solve, {stage}, standard',1)

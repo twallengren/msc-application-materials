@@ -173,12 +173,12 @@ class StressTest {
         && !(h.status() == p.status() && h.path() == p.path() && same(h.rate(), p.rate())))
       failures.add(label + " HISTORICAL " + h + " vs PRIMITIVE_ARRAYS " + p);
 
-    IrrResult o = results.get(Irr.Stage.OPTIMIZED);
+    IrrResult o = results.get(Irr.Stage.PADE_GUESS);
     if (UNIQUE_ROOT.contains(family) && (o == null || !o.hasRoot()))
-      failures.add(label + " OPTIMIZED has no root: " + o);
+      failures.add(label + " PADE_GUESS has no root: " + o);
     switch (family) {
       case "signflips" -> {
-        if (o == null || !o.hasRoot()) failures.add(label + " OPTIMIZED has no root: " + o);
+        if (o == null || !o.hasRoot()) failures.add(label + " PADE_GUESS has no root: " + o);
       }
       case "dominance" -> {
         for (var e : results.entrySet()) {
@@ -189,7 +189,7 @@ class StressTest {
         }
         for (Irr.Stage s :
             new Irr.Stage[] {
-              Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.NEWTON_FIRST, Irr.Stage.OPTIMIZED
+              Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.NEWTON_FIRST, Irr.Stage.PADE_GUESS
             }) {
           IrrResult r = results.get(s);
           if (r != null && (r.status() != IrrResult.Status.NO_SOLUTION || r.evaluations() != 0))
@@ -306,9 +306,9 @@ class StressTest {
   @Test
   void twoFlowRootsAtPlusAndMinusFortyAreFoundByTheOptimizedSolver() {
     var cases = boundaryCases();
-    IrrResult up = Irr.solve(cases.get("phi = +40"), Irr.Stage.OPTIMIZED);
+    IrrResult up = Irr.solve(cases.get("phi = +40"), Irr.Stage.PADE_GUESS);
     assertTrue(up.hasRoot() && Math.abs(up.phi() - 40) < 1e-4, up.toString());
-    IrrResult down = Irr.solve(cases.get("phi = -40"), Irr.Stage.OPTIMIZED);
+    IrrResult down = Irr.solve(cases.get("phi = -40"), Irr.Stage.PADE_GUESS);
     assertTrue(down.hasRoot() && Math.abs(down.phi() + 40) < 1e-4, down.toString());
   }
 

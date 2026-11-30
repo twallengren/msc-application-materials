@@ -39,7 +39,7 @@ public class LadderBench {
       "SMALL_POWERS",
       "ANALYTIC_BOUNDS",
       "NEWTON_FIRST",
-      "OPTIMIZED",
+      "PADE_GUESS",
       "POWER_TABLE",
       "TRUSTED_GUESS",
       "LOG_NEWTON"

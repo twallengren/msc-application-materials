@@ -1888,7 +1888,7 @@
             "family" : "standard",
             "frequency" : "WEEKLY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 1108.036041762946,
@@ -4723,7 +4723,7 @@
             "family" : "standard",
             "frequency" : "MONTHLY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 2503.3660066662287,
@@ -7423,7 +7423,7 @@
             "family" : "standard",
             "frequency" : "IRREGULAR",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 9856.580707216603,

@@ -49,7 +49,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = NORMALIZED, configuration = n16, family = standard, frequency = IRREGULAR, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = NORMALIZED, configuration = n16, family = standard, frequency = IRREGULAR, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 8.33% complete, ETA 00:00:06
 # Fork: 1 of 1
@@ -165,7 +165,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = NORMALIZED, configuration = n16, family = wide, frequency = IRREGULAR, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = NORMALIZED, configuration = n16, family = wide, frequency = IRREGULAR, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 33.33% complete, ETA 00:00:04
 # Fork: 1 of 1
@@ -277,7 +277,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = RAW, configuration = n16, family = standard, frequency = IRREGULAR, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = RAW, configuration = n16, family = standard, frequency = IRREGULAR, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 58.33% complete, ETA 00:00:02
 # Fork: 1 of 1
@@ -393,7 +393,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = RAW, configuration = n16, family = wide, frequency = IRREGULAR, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = RAW, configuration = n16, family = wide, frequency = IRREGULAR, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 83.33% complete, ETA 00:00:01
 # Fork: 1 of 1
@@ -478,11 +478,11 @@ LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard    
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard    IRREGULAR      42  HISTORICAL  avgt       1942.391            B/op
 LibraryBench.solve:gc.count            NORMALIZED              n16  standard    IRREGULAR      42  HISTORICAL  avgt          1.000          counts
 LibraryBench.solve:gc.time             NORMALIZED              n16  standard    IRREGULAR      42  HISTORICAL  avgt          3.000              ms
-LibraryBench.solve                     NORMALIZED              n16  standard    IRREGULAR      42    EXTENDED  avgt        898.670           ns/op
-LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard    IRREGULAR      42    EXTENDED  avgt       1063.052          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard    IRREGULAR      42    EXTENDED  avgt       1003.810            B/op
-LibraryBench.solve:gc.count            NORMALIZED              n16  standard    IRREGULAR      42    EXTENDED  avgt          1.000          counts
-LibraryBench.solve:gc.time             NORMALIZED              n16  standard    IRREGULAR      42    EXTENDED  avgt          2.000              ms
+LibraryBench.solve                     NORMALIZED              n16  standard    IRREGULAR      42    OPTIMIZED  avgt        898.670           ns/op
+LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard    IRREGULAR      42    OPTIMIZED  avgt       1063.052          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard    IRREGULAR      42    OPTIMIZED  avgt       1003.810            B/op
+LibraryBench.solve:gc.count            NORMALIZED              n16  standard    IRREGULAR      42    OPTIMIZED  avgt          1.000          counts
+LibraryBench.solve:gc.time             NORMALIZED              n16  standard    IRREGULAR      42    OPTIMIZED  avgt          2.000              ms
 LibraryBench.solve                     NORMALIZED              n16  standard    IRREGULAR      42        XIRR  avgt       4199.228           ns/op
 LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard    IRREGULAR      42        XIRR  avgt        709.375          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard    IRREGULAR      42        XIRR  avgt       3130.160            B/op
@@ -492,10 +492,10 @@ LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide    
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide    IRREGULAR      42  HISTORICAL  avgt       6063.849            B/op
 LibraryBench.solve:gc.count            NORMALIZED              n16      wide    IRREGULAR      42  HISTORICAL  avgt          1.000          counts
 LibraryBench.solve:gc.time             NORMALIZED              n16      wide    IRREGULAR      42  HISTORICAL  avgt          3.000              ms
-LibraryBench.solve                     NORMALIZED              n16      wide    IRREGULAR      42    EXTENDED  avgt       1073.328           ns/op
-LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide    IRREGULAR      42    EXTENDED  avgt        920.302          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide    IRREGULAR      42    EXTENDED  avgt       1037.822            B/op
-LibraryBench.solve:gc.count            NORMALIZED              n16      wide    IRREGULAR      42    EXTENDED  avgt            ≈ 0          counts
+LibraryBench.solve                     NORMALIZED              n16      wide    IRREGULAR      42    OPTIMIZED  avgt       1073.328           ns/op
+LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide    IRREGULAR      42    OPTIMIZED  avgt        920.302          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide    IRREGULAR      42    OPTIMIZED  avgt       1037.822            B/op
+LibraryBench.solve:gc.count            NORMALIZED              n16      wide    IRREGULAR      42    OPTIMIZED  avgt            ≈ 0          counts
 LibraryBench.solve                     NORMALIZED              n16      wide    IRREGULAR      42        XIRR  avgt       4750.803           ns/op
 LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide    IRREGULAR      42        XIRR  avgt        698.419          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide    IRREGULAR      42        XIRR  avgt       3486.062            B/op
@@ -505,11 +505,11 @@ LibraryBench.solve:gc.alloc.rate              RAW              n16  standard    
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard    IRREGULAR      42  HISTORICAL  avgt       1941.862            B/op
 LibraryBench.solve:gc.count                   RAW              n16  standard    IRREGULAR      42  HISTORICAL  avgt          1.000          counts
 LibraryBench.solve:gc.time                    RAW              n16  standard    IRREGULAR      42  HISTORICAL  avgt          3.000              ms
-LibraryBench.solve                            RAW              n16  standard    IRREGULAR      42    EXTENDED  avgt        936.434           ns/op
-LibraryBench.solve:gc.alloc.rate              RAW              n16  standard    IRREGULAR      42    EXTENDED  avgt       1020.200          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard    IRREGULAR      42    EXTENDED  avgt       1003.812            B/op
-LibraryBench.solve:gc.count                   RAW              n16  standard    IRREGULAR      42    EXTENDED  avgt          1.000          counts
-LibraryBench.solve:gc.time                    RAW              n16  standard    IRREGULAR      42    EXTENDED  avgt          2.000              ms
+LibraryBench.solve                            RAW              n16  standard    IRREGULAR      42    OPTIMIZED  avgt        936.434           ns/op
+LibraryBench.solve:gc.alloc.rate              RAW              n16  standard    IRREGULAR      42    OPTIMIZED  avgt       1020.200          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard    IRREGULAR      42    OPTIMIZED  avgt       1003.812            B/op
+LibraryBench.solve:gc.count                   RAW              n16  standard    IRREGULAR      42    OPTIMIZED  avgt          1.000          counts
+LibraryBench.solve:gc.time                    RAW              n16  standard    IRREGULAR      42    OPTIMIZED  avgt          2.000              ms
 LibraryBench.solve                            RAW              n16  standard    IRREGULAR      42        XIRR  avgt       4170.899           ns/op
 LibraryBench.solve:gc.alloc.rate              RAW              n16  standard    IRREGULAR      42        XIRR  avgt        730.732          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard    IRREGULAR      42        XIRR  avgt       3203.160            B/op
@@ -519,11 +519,11 @@ LibraryBench.solve:gc.alloc.rate              RAW              n16      wide    
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide    IRREGULAR      42  HISTORICAL  avgt       5660.410            B/op
 LibraryBench.solve:gc.count                   RAW              n16      wide    IRREGULAR      42  HISTORICAL  avgt          1.000          counts
 LibraryBench.solve:gc.time                    RAW              n16      wide    IRREGULAR      42  HISTORICAL  avgt          3.000              ms
-LibraryBench.solve                            RAW              n16      wide    IRREGULAR      42    EXTENDED  avgt       1055.446           ns/op
-LibraryBench.solve:gc.alloc.rate              RAW              n16      wide    IRREGULAR      42    EXTENDED  avgt        936.031          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide    IRREGULAR      42    EXTENDED  avgt       1037.819            B/op
-LibraryBench.solve:gc.count                   RAW              n16      wide    IRREGULAR      42    EXTENDED  avgt          1.000          counts
-LibraryBench.solve:gc.time                    RAW              n16      wide    IRREGULAR      42    EXTENDED  avgt          2.000              ms
+LibraryBench.solve                            RAW              n16      wide    IRREGULAR      42    OPTIMIZED  avgt       1055.446           ns/op
+LibraryBench.solve:gc.alloc.rate              RAW              n16      wide    IRREGULAR      42    OPTIMIZED  avgt        936.031          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide    IRREGULAR      42    OPTIMIZED  avgt       1037.819            B/op
+LibraryBench.solve:gc.count                   RAW              n16      wide    IRREGULAR      42    OPTIMIZED  avgt          1.000          counts
+LibraryBench.solve:gc.time                    RAW              n16      wide    IRREGULAR      42    OPTIMIZED  avgt          2.000              ms
 LibraryBench.solve                            RAW              n16      wide    IRREGULAR      42        XIRR  avgt       4940.866           ns/op
 LibraryBench.solve:gc.alloc.rate              RAW              n16      wide    IRREGULAR      42        XIRR  avgt        701.281          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide    IRREGULAR      42        XIRR  avgt       3641.202            B/op

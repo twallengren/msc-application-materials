@@ -186,7 +186,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 670.6369887525562,
@@ -321,7 +321,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED_PREPARED"
+            "solver" : "OPTIMIZED_PREPARED"
         },
         "primaryMetric" : {
             "score" : 195.36198195385896,
@@ -1048,7 +1048,7 @@
             "family" : "wide",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 700.1174242424242,
@@ -1183,7 +1183,7 @@
             "family" : "wide",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED_PREPARED"
+            "solver" : "OPTIMIZED_PREPARED"
         },
         "primaryMetric" : {
             "score" : 235.08895454056767,
@@ -1936,7 +1936,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 674.7247170781893,
@@ -2071,7 +2071,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED_PREPARED"
+            "solver" : "OPTIMIZED_PREPARED"
         },
         "primaryMetric" : {
             "score" : 192.00905360084727,
@@ -2798,7 +2798,7 @@
             "family" : "wide",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED"
+            "solver" : "OPTIMIZED"
         },
         "primaryMetric" : {
             "score" : 719.5004929886065,
@@ -2933,7 +2933,7 @@
             "family" : "wide",
             "frequency" : "DAILY",
             "seed" : "42",
-            "solver" : "EXTENDED_PREPARED"
+            "solver" : "OPTIMIZED_PREPARED"
         },
         "primaryMetric" : {
             "score" : 233.89659692988823,

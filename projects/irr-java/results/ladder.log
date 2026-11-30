@@ -1153,7 +1153,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = standard, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = standard, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 9.52% complete, ETA 00:39:33
 # Fork: 1 of 3
@@ -2930,7 +2930,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = wide, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = wide, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 23.81% complete, ETA 00:33:18
 # Fork: 1 of 3
@@ -4652,7 +4652,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = jcurve, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = jcurve, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 38.10% complete, ETA 00:27:03
 # Fork: 1 of 3
@@ -6442,7 +6442,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = signflips, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = signflips, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 52.38% complete, ETA 00:20:47
 # Fork: 1 of 3
@@ -8239,7 +8239,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = extreme-positive, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = extreme-positive, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 66.67% complete, ETA 00:14:36
 # Fork: 1 of 3
@@ -10013,7 +10013,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.count":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = extreme-negative, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = extreme-negative, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 80.95% complete, ETA 00:08:22
 # Fork: 1 of 3
@@ -11776,7 +11776,7 @@ Secondary result "org.example.irr.bench.LadderBench.prepared:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LadderBench.prepared
-# Parameters: (configuration = n256, family = dominance, frequency = DAILY, seed = 42, stage = OPTIMIZED)
+# Parameters: (configuration = n256, family = dominance, frequency = DAILY, seed = 42, stage = PADE_GUESS)
 
 # Run progress: 95.24% complete, ETA 00:02:05
 # Fork: 1 of 3
@@ -12434,11 +12434,11 @@ LadderBench.prepared:gc.alloc.rate                  n256          standard      
 LadderBench.prepared:gc.alloc.rate.norm             n256          standard        DAILY      42         NEWTON_FIRST  avgt   15      120.010 ±     0.001    B/op
 LadderBench.prepared:gc.count                       n256          standard        DAILY      42         NEWTON_FIRST  avgt   15        9.000              counts
 LadderBench.prepared:gc.time                        n256          standard        DAILY      42         NEWTON_FIRST  avgt   15        6.000                  ms
-LadderBench.prepared                                n256          standard        DAILY      42            OPTIMIZED  avgt   15     1122.384 ±     5.123   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256          standard        DAILY      42            OPTIMIZED  avgt   15      101.951 ±     0.464  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256          standard        DAILY      42            OPTIMIZED  avgt   15      120.008 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256          standard        DAILY      42            OPTIMIZED  avgt   15       10.000              counts
-LadderBench.prepared:gc.time                        n256          standard        DAILY      42            OPTIMIZED  avgt   15        5.000                  ms
+LadderBench.prepared                                n256          standard        DAILY      42            PADE_GUESS  avgt   15     1122.384 ±     5.123   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256          standard        DAILY      42            PADE_GUESS  avgt   15      101.951 ±     0.464  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256          standard        DAILY      42            PADE_GUESS  avgt   15      120.008 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256          standard        DAILY      42            PADE_GUESS  avgt   15       10.000              counts
+LadderBench.prepared:gc.time                        n256          standard        DAILY      42            PADE_GUESS  avgt   15        5.000                  ms
 LadderBench.prepared                                n256          standard        DAILY      42          POWER_TABLE  avgt   15     1128.887 ±     6.943   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256          standard        DAILY      42          POWER_TABLE  avgt   15      101.365 ±     0.617  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256          standard        DAILY      42          POWER_TABLE  avgt   15      120.008 ±     0.001    B/op
@@ -12493,11 +12493,11 @@ LadderBench.prepared:gc.alloc.rate                  n256              wide      
 LadderBench.prepared:gc.alloc.rate.norm             n256              wide        DAILY      42         NEWTON_FIRST  avgt   15      120.013 ±     0.001    B/op
 LadderBench.prepared:gc.count                       n256              wide        DAILY      42         NEWTON_FIRST  avgt   15        6.000              counts
 LadderBench.prepared:gc.time                        n256              wide        DAILY      42         NEWTON_FIRST  avgt   15        5.000                  ms
-LadderBench.prepared                                n256              wide        DAILY      42            OPTIMIZED  avgt   15     1454.473 ±     6.142   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256              wide        DAILY      42            OPTIMIZED  avgt   15       78.674 ±     0.332  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256              wide        DAILY      42            OPTIMIZED  avgt   15      120.010 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256              wide        DAILY      42            OPTIMIZED  avgt   15        6.000              counts
-LadderBench.prepared:gc.time                        n256              wide        DAILY      42            OPTIMIZED  avgt   15        3.000                  ms
+LadderBench.prepared                                n256              wide        DAILY      42            PADE_GUESS  avgt   15     1454.473 ±     6.142   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256              wide        DAILY      42            PADE_GUESS  avgt   15       78.674 ±     0.332  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256              wide        DAILY      42            PADE_GUESS  avgt   15      120.010 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256              wide        DAILY      42            PADE_GUESS  avgt   15        6.000              counts
+LadderBench.prepared:gc.time                        n256              wide        DAILY      42            PADE_GUESS  avgt   15        3.000                  ms
 LadderBench.prepared                                n256              wide        DAILY      42          POWER_TABLE  avgt   15     1461.030 ±    21.974   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256              wide        DAILY      42          POWER_TABLE  avgt   15       78.333 ±     1.138  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256              wide        DAILY      42          POWER_TABLE  avgt   15      120.010 ±     0.001    B/op
@@ -12551,11 +12551,11 @@ LadderBench.prepared:gc.alloc.rate                  n256            jcurve      
 LadderBench.prepared:gc.alloc.rate.norm             n256            jcurve        DAILY      42         NEWTON_FIRST  avgt   15      120.010 ±     0.001    B/op
 LadderBench.prepared:gc.count                       n256            jcurve        DAILY      42         NEWTON_FIRST  avgt   15        6.000              counts
 LadderBench.prepared:gc.time                        n256            jcurve        DAILY      42         NEWTON_FIRST  avgt   15        3.000                  ms
-LadderBench.prepared                                n256            jcurve        DAILY      42            OPTIMIZED  avgt   15     1143.785 ±     4.944   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256            jcurve        DAILY      42            OPTIMIZED  avgt   15      100.043 ±     0.428  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256            jcurve        DAILY      42            OPTIMIZED  avgt   15      120.008 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256            jcurve        DAILY      42            OPTIMIZED  avgt   15       12.000              counts
-LadderBench.prepared:gc.time                        n256            jcurve        DAILY      42            OPTIMIZED  avgt   15        6.000                  ms
+LadderBench.prepared                                n256            jcurve        DAILY      42            PADE_GUESS  avgt   15     1143.785 ±     4.944   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256            jcurve        DAILY      42            PADE_GUESS  avgt   15      100.043 ±     0.428  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256            jcurve        DAILY      42            PADE_GUESS  avgt   15      120.008 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256            jcurve        DAILY      42            PADE_GUESS  avgt   15       12.000              counts
+LadderBench.prepared:gc.time                        n256            jcurve        DAILY      42            PADE_GUESS  avgt   15        6.000                  ms
 LadderBench.prepared                                n256            jcurve        DAILY      42          POWER_TABLE  avgt   15     1144.991 ±     4.308   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256            jcurve        DAILY      42          POWER_TABLE  avgt   15       99.937 ±     0.373  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256            jcurve        DAILY      42          POWER_TABLE  avgt   15      120.008 ±     0.001    B/op
@@ -12610,11 +12610,11 @@ LadderBench.prepared:gc.alloc.rate                  n256         signflips      
 LadderBench.prepared:gc.alloc.rate.norm             n256         signflips        DAILY      42         NEWTON_FIRST  avgt   15      163.262 ±     0.001    B/op
 LadderBench.prepared:gc.count                       n256         signflips        DAILY      42         NEWTON_FIRST  avgt   15        9.000              counts
 LadderBench.prepared:gc.time                        n256         signflips        DAILY      42         NEWTON_FIRST  avgt   15        3.000                  ms
-LadderBench.prepared                                n256         signflips        DAILY      42            OPTIMIZED  avgt   15     1416.049 ±    40.755   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256         signflips        DAILY      42            OPTIMIZED  avgt   15      110.000 ±     2.913  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256         signflips        DAILY      42            OPTIMIZED  avgt   15      163.260 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256         signflips        DAILY      42            OPTIMIZED  avgt   15        9.000              counts
-LadderBench.prepared:gc.time                        n256         signflips        DAILY      42            OPTIMIZED  avgt   15        5.000                  ms
+LadderBench.prepared                                n256         signflips        DAILY      42            PADE_GUESS  avgt   15     1416.049 ±    40.755   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256         signflips        DAILY      42            PADE_GUESS  avgt   15      110.000 ±     2.913  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256         signflips        DAILY      42            PADE_GUESS  avgt   15      163.260 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256         signflips        DAILY      42            PADE_GUESS  avgt   15        9.000              counts
+LadderBench.prepared:gc.time                        n256         signflips        DAILY      42            PADE_GUESS  avgt   15        5.000                  ms
 LadderBench.prepared                                n256         signflips        DAILY      42          POWER_TABLE  avgt   15     1417.719 ±     1.473   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256         signflips        DAILY      42          POWER_TABLE  avgt   15      109.802 ±     0.115  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256         signflips        DAILY      42          POWER_TABLE  avgt   15      163.260 ±     0.001    B/op
@@ -12670,11 +12670,11 @@ LadderBench.prepared:gc.alloc.rate                  n256  extreme-positive      
 LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-positive        DAILY      42         NEWTON_FIRST  avgt   15      120.025 ±     0.001    B/op
 LadderBench.prepared:gc.count                       n256  extreme-positive        DAILY      42         NEWTON_FIRST  avgt   15        3.000              counts
 LadderBench.prepared:gc.time                        n256  extreme-positive        DAILY      42         NEWTON_FIRST  avgt   15        1.000                  ms
-LadderBench.prepared                                n256  extreme-positive        DAILY      42            OPTIMIZED  avgt   15     3176.759 ±    30.026   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256  extreme-positive        DAILY      42            OPTIMIZED  avgt   15       36.026 ±     0.334  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-positive        DAILY      42            OPTIMIZED  avgt   15      120.022 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256  extreme-positive        DAILY      42            OPTIMIZED  avgt   15        6.000              counts
-LadderBench.prepared:gc.time                        n256  extreme-positive        DAILY      42            OPTIMIZED  avgt   15        3.000                  ms
+LadderBench.prepared                                n256  extreme-positive        DAILY      42            PADE_GUESS  avgt   15     3176.759 ±    30.026   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256  extreme-positive        DAILY      42            PADE_GUESS  avgt   15       36.026 ±     0.334  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-positive        DAILY      42            PADE_GUESS  avgt   15      120.022 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256  extreme-positive        DAILY      42            PADE_GUESS  avgt   15        6.000              counts
+LadderBench.prepared:gc.time                        n256  extreme-positive        DAILY      42            PADE_GUESS  avgt   15        3.000                  ms
 LadderBench.prepared                                n256  extreme-positive        DAILY      42          POWER_TABLE  avgt   15     3171.268 ±    18.681   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256  extreme-positive        DAILY      42          POWER_TABLE  avgt   15       36.087 ±     0.211  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-positive        DAILY      42          POWER_TABLE  avgt   15      120.022 ±     0.001    B/op
@@ -12729,10 +12729,10 @@ LadderBench.prepared                                n256  extreme-negative      
 LadderBench.prepared:gc.alloc.rate                  n256  extreme-negative        DAILY      42         NEWTON_FIRST  avgt   15       17.609 ±     0.268  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-negative        DAILY      42         NEWTON_FIRST  avgt   15      280.104 ±     0.002    B/op
 LadderBench.prepared:gc.count                       n256  extreme-negative        DAILY      42         NEWTON_FIRST  avgt   15          ≈ 0              counts
-LadderBench.prepared                                n256  extreme-negative        DAILY      42            OPTIMIZED  avgt   15    15954.853 ±   186.629   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256  extreme-negative        DAILY      42            OPTIMIZED  avgt   15       16.742 ±     0.199  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-negative        DAILY      42            OPTIMIZED  avgt   15      280.110 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256  extreme-negative        DAILY      42            OPTIMIZED  avgt   15          ≈ 0              counts
+LadderBench.prepared                                n256  extreme-negative        DAILY      42            PADE_GUESS  avgt   15    15954.853 ±   186.629   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256  extreme-negative        DAILY      42            PADE_GUESS  avgt   15       16.742 ±     0.199  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-negative        DAILY      42            PADE_GUESS  avgt   15      280.110 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256  extreme-negative        DAILY      42            PADE_GUESS  avgt   15          ≈ 0              counts
 LadderBench.prepared                                n256  extreme-negative        DAILY      42          POWER_TABLE  avgt   15    16067.800 ±   138.212   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256  extreme-negative        DAILY      42          POWER_TABLE  avgt   15       16.623 ±     0.140  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256  extreme-negative        DAILY      42          POWER_TABLE  avgt   15      280.110 ±     0.001    B/op
@@ -12786,11 +12786,11 @@ LadderBench.prepared:gc.alloc.rate                  n256         dominance      
 LadderBench.prepared:gc.alloc.rate.norm             n256         dominance        DAILY      42         NEWTON_FIRST  avgt   15      120.000 ±     0.001    B/op
 LadderBench.prepared:gc.count                       n256         dominance        DAILY      42         NEWTON_FIRST  avgt   15      661.000              counts
 LadderBench.prepared:gc.time                        n256         dominance        DAILY      42         NEWTON_FIRST  avgt   15      299.000                  ms
-LadderBench.prepared                                n256         dominance        DAILY      42            OPTIMIZED  avgt   15       17.265 ±     0.440   ns/op
-LadderBench.prepared:gc.alloc.rate                  n256         dominance        DAILY      42            OPTIMIZED  avgt   15     6630.633 ±   165.441  MB/sec
-LadderBench.prepared:gc.alloc.rate.norm             n256         dominance        DAILY      42            OPTIMIZED  avgt   15      120.000 ±     0.001    B/op
-LadderBench.prepared:gc.count                       n256         dominance        DAILY      42            OPTIMIZED  avgt   15      661.000              counts
-LadderBench.prepared:gc.time                        n256         dominance        DAILY      42            OPTIMIZED  avgt   15      295.000                  ms
+LadderBench.prepared                                n256         dominance        DAILY      42            PADE_GUESS  avgt   15       17.265 ±     0.440   ns/op
+LadderBench.prepared:gc.alloc.rate                  n256         dominance        DAILY      42            PADE_GUESS  avgt   15     6630.633 ±   165.441  MB/sec
+LadderBench.prepared:gc.alloc.rate.norm             n256         dominance        DAILY      42            PADE_GUESS  avgt   15      120.000 ±     0.001    B/op
+LadderBench.prepared:gc.count                       n256         dominance        DAILY      42            PADE_GUESS  avgt   15      661.000              counts
+LadderBench.prepared:gc.time                        n256         dominance        DAILY      42            PADE_GUESS  avgt   15      295.000                  ms
 LadderBench.prepared                                n256         dominance        DAILY      42          POWER_TABLE  avgt   15       17.213 ±     0.178   ns/op
 LadderBench.prepared:gc.alloc.rate                  n256         dominance        DAILY      42          POWER_TABLE  avgt   15     6647.771 ±    68.767  MB/sec
 LadderBench.prepared:gc.alloc.rate.norm             n256         dominance        DAILY      42          POWER_TABLE  avgt   15      120.000 ±     0.001    B/op

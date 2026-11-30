@@ -86,7 +86,7 @@
     "-p",
     "family=standard",
     "-p",
-    "stage=HISTORICAL,OPTIMIZED,LOG_NEWTON",
+    "stage=HISTORICAL,PADE_GUESS,LOG_NEWTON",
     "-prof",
     "gc",
     "-rf",

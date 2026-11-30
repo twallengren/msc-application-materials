@@ -42,7 +42,7 @@ class LibraryTest {
     // -100 now, 121 after 730 days: r = 0.21 over the period.
     var flows = List.of(new Cashflow(DAY0, -100), new Cashflow(DAY0.plusDays(730), 121));
     var in = Libraries.input(flows);
-    double phi = Irr.solve(flows, SolverStrategy.EXTENDED).phi();
+    double phi = Irr.solve(flows, SolverStrategy.OPTIMIZED).phi();
     assertEquals(Math.log(1.21), phi, 1e-12);
     assertEquals(730, in.days());
     assertEquals(phi, Libraries.phiFromXirr(Libraries.xirr(in.transactions()), in.days()), 1e-6);
@@ -83,17 +83,17 @@ class LibraryTest {
 
   /**
    * On inputs scaled so that XIRR's absolute stopping rule |NPV| &lt; 1e-7 is a relative one, every
-   * input converges and its root converted to phi matches our extended root.
+   * input converges and its root converted to phi matches our optimized root.
    */
   @Test
-  void xirrRootMatchesExtendedOnNormalizedStandardInputs() {
+  void xirrRootMatchesOptimizedOnNormalizedStandardInputs() {
     int compared = 0;
     for (var frequency :
         new Synthetic.Frequency[] {Synthetic.Frequency.DAILY, Synthetic.Frequency.IRREGULAR})
       for (var raw : corpus(frequency, "standard").dated) {
         var flows = Libraries.normalized(raw);
         var in = Libraries.input(flows);
-        double expected = Irr.solve(flows, SolverStrategy.EXTENDED).phi();
+        double expected = Irr.solve(flows, SolverStrategy.OPTIMIZED).phi();
         double rate = Libraries.xirr(in.transactions());
         assertEquals(expected, Libraries.phiFromXirr(rate, in.days()), 1e-6, frequency.toString());
         compared++;
@@ -114,7 +114,7 @@ class LibraryTest {
         new Synthetic.Frequency[] {Synthetic.Frequency.DAILY, Synthetic.Frequency.IRREGULAR})
       for (var flows : corpus(frequency, "standard").dated) {
         var in = Libraries.input(flows);
-        double expected = Irr.solve(flows, SolverStrategy.EXTENDED).phi();
+        double expected = Irr.solve(flows, SolverStrategy.OPTIMIZED).phi();
         var o = Libraries.outcome(Libraries.Solver.XIRR, in);
         if (o.status() == Libraries.Status.EXCEPTION) {
           assertEquals("NonconvergenceException", o.detail());
@@ -156,11 +156,11 @@ class LibraryTest {
   }
 
   @Test
-  void poiRootMatchesExtendedOnDailyInputs() {
+  void poiRootMatchesOptimizedOnDailyInputs() {
     for (String family : new String[] {"standard", "wide"})
       for (var flows : corpus(Synthetic.Frequency.DAILY, family).dated) {
         var in = Libraries.input(flows);
-        double expected = Irr.solve(flows, SolverStrategy.EXTENDED).phi();
+        double expected = Irr.solve(flows, SolverStrategy.OPTIMIZED).phi();
         for (var solver :
             new Libraries.Solver[] {
               Libraries.Solver.POI_IRR, Libraries.Solver.POI_IRR_ZERO_GUESS

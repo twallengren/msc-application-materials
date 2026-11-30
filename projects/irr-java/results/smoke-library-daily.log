@@ -49,7 +49,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = NORMALIZED, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = NORMALIZED, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 4.17% complete, ETA 00:00:13
 # Fork: 1 of 1
@@ -85,7 +85,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.count":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = NORMALIZED, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = EXTENDED_PREPARED)
+# Parameters: (amounts = NORMALIZED, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = OPTIMIZED_PREPARED)
 
 # Run progress: 8.33% complete, ETA 00:00:12
 # Fork: 1 of 1
@@ -275,7 +275,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = NORMALIZED, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = NORMALIZED, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 29.17% complete, ETA 00:00:09
 # Fork: 1 of 1
@@ -311,7 +311,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.count":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = NORMALIZED, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = EXTENDED_PREPARED)
+# Parameters: (amounts = NORMALIZED, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = OPTIMIZED_PREPARED)
 
 # Run progress: 33.33% complete, ETA 00:00:08
 # Fork: 1 of 1
@@ -505,7 +505,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = RAW, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = RAW, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 54.17% complete, ETA 00:00:05
 # Fork: 1 of 1
@@ -541,7 +541,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.count":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = RAW, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = EXTENDED_PREPARED)
+# Parameters: (amounts = RAW, configuration = n16, family = standard, frequency = DAILY, seed = 42, solver = OPTIMIZED_PREPARED)
 
 # Run progress: 58.33% complete, ETA 00:00:05
 # Fork: 1 of 1
@@ -731,7 +731,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.time":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = RAW, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = EXTENDED)
+# Parameters: (amounts = RAW, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = OPTIMIZED)
 
 # Run progress: 79.17% complete, ETA 00:00:02
 # Fork: 1 of 1
@@ -767,7 +767,7 @@ Secondary result "org.example.irr.bench.LibraryBench.solve:gc.count":
 # Threads: 1 thread, will synchronize iterations
 # Benchmark mode: Average time, time/op
 # Benchmark: org.example.irr.bench.LibraryBench.solve
-# Parameters: (amounts = RAW, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = EXTENDED_PREPARED)
+# Parameters: (amounts = RAW, configuration = n16, family = wide, frequency = DAILY, seed = 42, solver = OPTIMIZED_PREPARED)
 
 # Run progress: 83.33% complete, ETA 00:00:02
 # Fork: 1 of 1
@@ -930,14 +930,14 @@ LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard    
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard        DAILY      42          HISTORICAL  avgt         1947.603            B/op
 LibraryBench.solve:gc.count            NORMALIZED              n16  standard        DAILY      42          HISTORICAL  avgt            1.000          counts
 LibraryBench.solve:gc.time             NORMALIZED              n16  standard        DAILY      42          HISTORICAL  avgt            3.000              ms
-LibraryBench.solve                     NORMALIZED              n16  standard        DAILY      42            EXTENDED  avgt          670.637           ns/op
-LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard        DAILY      42            EXTENDED  avgt          862.448          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard        DAILY      42            EXTENDED  avgt          608.044            B/op
-LibraryBench.solve:gc.count            NORMALIZED              n16  standard        DAILY      42            EXTENDED  avgt              ≈ 0          counts
-LibraryBench.solve                     NORMALIZED              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt          195.362           ns/op
-LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt          584.707          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt          120.013            B/op
-LibraryBench.solve:gc.count            NORMALIZED              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt              ≈ 0          counts
+LibraryBench.solve                     NORMALIZED              n16  standard        DAILY      42            OPTIMIZED  avgt          670.637           ns/op
+LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard        DAILY      42            OPTIMIZED  avgt          862.448          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard        DAILY      42            OPTIMIZED  avgt          608.044            B/op
+LibraryBench.solve:gc.count            NORMALIZED              n16  standard        DAILY      42            OPTIMIZED  avgt              ≈ 0          counts
+LibraryBench.solve                     NORMALIZED              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt          195.362           ns/op
+LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt          584.707          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt          120.013            B/op
+LibraryBench.solve:gc.count            NORMALIZED              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt              ≈ 0          counts
 LibraryBench.solve                     NORMALIZED              n16  standard        DAILY      42                XIRR  avgt        44983.522           ns/op
 LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16  standard        DAILY      42                XIRR  avgt          622.349          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16  standard        DAILY      42                XIRR  avgt        29416.174            B/op
@@ -956,15 +956,15 @@ LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide    
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide        DAILY      42          HISTORICAL  avgt         4669.404            B/op
 LibraryBench.solve:gc.count            NORMALIZED              n16      wide        DAILY      42          HISTORICAL  avgt            1.000          counts
 LibraryBench.solve:gc.time             NORMALIZED              n16      wide        DAILY      42          HISTORICAL  avgt            3.000              ms
-LibraryBench.solve                     NORMALIZED              n16      wide        DAILY      42            EXTENDED  avgt          700.117           ns/op
-LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide        DAILY      42            EXTENDED  avgt          826.374          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide        DAILY      42            EXTENDED  avgt          608.048            B/op
-LibraryBench.solve:gc.count            NORMALIZED              n16      wide        DAILY      42            EXTENDED  avgt              ≈ 0          counts
-LibraryBench.solve                     NORMALIZED              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt          235.089           ns/op
-LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt          485.732          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt          120.016            B/op
-LibraryBench.solve:gc.count            NORMALIZED              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt            1.000          counts
-LibraryBench.solve:gc.time             NORMALIZED              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt            2.000              ms
+LibraryBench.solve                     NORMALIZED              n16      wide        DAILY      42            OPTIMIZED  avgt          700.117           ns/op
+LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide        DAILY      42            OPTIMIZED  avgt          826.374          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide        DAILY      42            OPTIMIZED  avgt          608.048            B/op
+LibraryBench.solve:gc.count            NORMALIZED              n16      wide        DAILY      42            OPTIMIZED  avgt              ≈ 0          counts
+LibraryBench.solve                     NORMALIZED              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt          235.089           ns/op
+LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt          485.732          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt          120.016            B/op
+LibraryBench.solve:gc.count            NORMALIZED              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt            1.000          counts
+LibraryBench.solve:gc.time             NORMALIZED              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt            2.000              ms
 LibraryBench.solve                     NORMALIZED              n16      wide        DAILY      42                XIRR  avgt       105051.864           ns/op
 LibraryBench.solve:gc.alloc.rate       NORMALIZED              n16      wide        DAILY      42                XIRR  avgt          607.447          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm  NORMALIZED              n16      wide        DAILY      42                XIRR  avgt        67067.922            B/op
@@ -983,14 +983,14 @@ LibraryBench.solve:gc.alloc.rate              RAW              n16  standard    
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard        DAILY      42          HISTORICAL  avgt         1935.011            B/op
 LibraryBench.solve:gc.count                   RAW              n16  standard        DAILY      42          HISTORICAL  avgt            1.000          counts
 LibraryBench.solve:gc.time                    RAW              n16  standard        DAILY      42          HISTORICAL  avgt            3.000              ms
-LibraryBench.solve                            RAW              n16  standard        DAILY      42            EXTENDED  avgt          674.725           ns/op
-LibraryBench.solve:gc.alloc.rate              RAW              n16  standard        DAILY      42            EXTENDED  avgt          857.424          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard        DAILY      42            EXTENDED  avgt          608.044            B/op
-LibraryBench.solve:gc.count                   RAW              n16  standard        DAILY      42            EXTENDED  avgt              ≈ 0          counts
-LibraryBench.solve                            RAW              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt          192.009           ns/op
-LibraryBench.solve:gc.alloc.rate              RAW              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt          594.894          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt          120.013            B/op
-LibraryBench.solve:gc.count                   RAW              n16  standard        DAILY      42   EXTENDED_PREPARED  avgt              ≈ 0          counts
+LibraryBench.solve                            RAW              n16  standard        DAILY      42            OPTIMIZED  avgt          674.725           ns/op
+LibraryBench.solve:gc.alloc.rate              RAW              n16  standard        DAILY      42            OPTIMIZED  avgt          857.424          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard        DAILY      42            OPTIMIZED  avgt          608.044            B/op
+LibraryBench.solve:gc.count                   RAW              n16  standard        DAILY      42            OPTIMIZED  avgt              ≈ 0          counts
+LibraryBench.solve                            RAW              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt          192.009           ns/op
+LibraryBench.solve:gc.alloc.rate              RAW              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt          594.894          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt          120.013            B/op
+LibraryBench.solve:gc.count                   RAW              n16  standard        DAILY      42   OPTIMIZED_PREPARED  avgt              ≈ 0          counts
 LibraryBench.solve                            RAW              n16  standard        DAILY      42                XIRR  avgt        46101.342           ns/op
 LibraryBench.solve:gc.alloc.rate              RAW              n16  standard        DAILY      42                XIRR  avgt          609.193          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16  standard        DAILY      42                XIRR  avgt        29507.490            B/op
@@ -1009,15 +1009,15 @@ LibraryBench.solve:gc.alloc.rate              RAW              n16      wide    
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide        DAILY      42          HISTORICAL  avgt         4661.359            B/op
 LibraryBench.solve:gc.count                   RAW              n16      wide        DAILY      42          HISTORICAL  avgt            1.000          counts
 LibraryBench.solve:gc.time                    RAW              n16      wide        DAILY      42          HISTORICAL  avgt            3.000              ms
-LibraryBench.solve                            RAW              n16      wide        DAILY      42            EXTENDED  avgt          719.500           ns/op
-LibraryBench.solve:gc.alloc.rate              RAW              n16      wide        DAILY      42            EXTENDED  avgt          804.032          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide        DAILY      42            EXTENDED  avgt          608.047            B/op
-LibraryBench.solve:gc.count                   RAW              n16      wide        DAILY      42            EXTENDED  avgt              ≈ 0          counts
-LibraryBench.solve                            RAW              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt          233.897           ns/op
-LibraryBench.solve:gc.alloc.rate              RAW              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt          488.330          MB/sec
-LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt          120.016            B/op
-LibraryBench.solve:gc.count                   RAW              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt            1.000          counts
-LibraryBench.solve:gc.time                    RAW              n16      wide        DAILY      42   EXTENDED_PREPARED  avgt            2.000              ms
+LibraryBench.solve                            RAW              n16      wide        DAILY      42            OPTIMIZED  avgt          719.500           ns/op
+LibraryBench.solve:gc.alloc.rate              RAW              n16      wide        DAILY      42            OPTIMIZED  avgt          804.032          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide        DAILY      42            OPTIMIZED  avgt          608.047            B/op
+LibraryBench.solve:gc.count                   RAW              n16      wide        DAILY      42            OPTIMIZED  avgt              ≈ 0          counts
+LibraryBench.solve                            RAW              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt          233.897           ns/op
+LibraryBench.solve:gc.alloc.rate              RAW              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt          488.330          MB/sec
+LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt          120.016            B/op
+LibraryBench.solve:gc.count                   RAW              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt            1.000          counts
+LibraryBench.solve:gc.time                    RAW              n16      wide        DAILY      42   OPTIMIZED_PREPARED  avgt            2.000              ms
 LibraryBench.solve                            RAW              n16      wide        DAILY      42                XIRR  avgt       104516.149           ns/op
 LibraryBench.solve:gc.alloc.rate              RAW              n16      wide        DAILY      42                XIRR  avgt          611.199          MB/sec
 LibraryBench.solve:gc.alloc.rate.norm         RAW              n16      wide        DAILY      42                XIRR  avgt        67113.516            B/op

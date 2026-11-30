@@ -9,9 +9,9 @@ import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 
 /**
- * Our historical and extended solvers against org.decampo:xirr and Apache POI Irr, on identical
+ * Our historical and optimized solvers against org.decampo:xirr and Apache POI Irr, on identical
  * inputs. Our solvers start from dated flows, so their preparation is timed; library-native inputs
- * (xirr transactions, POI arrays) are converted in setup, and EXTENDED_PREPARED solves input
+ * (xirr transactions, POI arrays) are converted in setup, and OPTIMIZED_PREPARED solves input
  * prepared in setup. With NORMALIZED amounts every flow is divided by its input's sum |C| for all
  * solvers. A library call that throws or fails to converge feeds NaN to the Blackhole instead of
  * aborting the run.
@@ -32,7 +32,14 @@ public class LibraryBench {
     @Param({"NORMALIZED", "RAW"})
     public Libraries.Amounts amounts;
 
-    @Param({"HISTORICAL", "EXTENDED", "EXTENDED_PREPARED", "XIRR", "POI_IRR", "POI_IRR_ZERO_GUESS"})
+    @Param({
+      "HISTORICAL",
+      "OPTIMIZED",
+      "OPTIMIZED_PREPARED",
+      "XIRR",
+      "POI_IRR",
+      "POI_IRR_ZERO_GUESS"
+    })
     public Libraries.Solver solver;
 
     public List<Transaction>[] transactions;
@@ -70,10 +77,10 @@ public class LibraryBench {
       case HISTORICAL -> {
         for (var flows : s.dated) bh.consume(Irr.solve(flows, SolverStrategy.HISTORICAL));
       }
-      case EXTENDED -> {
-        for (var flows : s.dated) bh.consume(Irr.solve(flows, SolverStrategy.EXTENDED));
+      case OPTIMIZED -> {
+        for (var flows : s.dated) bh.consume(Irr.solve(flows, SolverStrategy.OPTIMIZED));
       }
-      case EXTENDED_PREPARED -> {
+      case OPTIMIZED_PREPARED -> {
         for (var p : s.prepared) bh.consume(Irr.solve(p));
       }
       case XIRR -> {

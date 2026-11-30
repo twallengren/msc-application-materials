@@ -1226,7 +1226,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 677.6212099690083,
@@ -3016,7 +3016,7 @@
             "family" : "wide",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 714.9728876306621,
@@ -4780,7 +4780,7 @@
             "family" : "jcurve",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 671.1707484125359,
@@ -6518,7 +6518,7 @@
             "family" : "signflips",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 734.3183206644144,
@@ -8256,7 +8256,7 @@
             "family" : "extreme-positive",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 841.3542896560575,
@@ -9968,7 +9968,7 @@
             "family" : "extreme-negative",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 1870.4796801643192,
@@ -11810,7 +11810,7 @@
             "family" : "dominance",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 383.8961492890995,
@@ -13730,7 +13730,7 @@
             "family" : "standard",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 191.7618929501939,
@@ -15520,7 +15520,7 @@
             "family" : "wide",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 233.53036719317356,
@@ -17440,7 +17440,7 @@
             "family" : "jcurve",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 193.08706318444692,
@@ -19204,7 +19204,7 @@
             "family" : "signflips",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 286.0181220332278,
@@ -20994,7 +20994,7 @@
             "family" : "extreme-positive",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 505.95388340074675,
@@ -22706,7 +22706,7 @@
             "family" : "extreme-negative",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 1469.040980370036,
@@ -24470,7 +24470,7 @@
             "family" : "dominance",
             "frequency" : "DAILY",
             "seed" : "42",
-            "stage" : "OPTIMIZED"
+            "stage" : "PADE_GUESS"
         },
         "primaryMetric" : {
             "score" : 19.217797593416584,

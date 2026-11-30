@@ -139,7 +139,7 @@ class IrrTest {
     assertThrows(
         IllegalArgumentException.class, () -> Irr.solve(Irr.digest(flows), Irr.Stage.HISTORICAL));
     assertThrows(
-        IllegalArgumentException.class, () -> Irr.solve((Digest) null, Irr.Stage.OPTIMIZED));
+        IllegalArgumentException.class, () -> Irr.solve((Digest) null, Irr.Stage.PADE_GUESS));
   }
 
   @Test
@@ -637,7 +637,7 @@ class IrrTest {
     assertTrue(
         Npv.Phi.INCREMENTAL.value(d, lo) * Npv.Phi.INCREMENTAL.value(d, hi) < 0,
         "no sign change on [" + lo + ", " + hi + "]");
-    for (Irr.Stage stage : new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.OPTIMIZED}) {
+    for (Irr.Stage stage : new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.PADE_GUESS}) {
       IrrResult r = Irr.solve(flows, stage);
       assertTrue(r.hasRoot());
       assertTrue(r.phi() >= lo - 2e-6 && r.phi() <= hi + 2e-6, stage + " phi=" + r.phi());
@@ -674,7 +674,7 @@ class IrrTest {
         double lo = a.bracketLow(), hi = a.bracketHigh();
         String msg = family + " " + frequency + " " + index;
         assertTrue(Npv.Phi.INCREMENTAL.value(d, lo) * Npv.Phi.INCREMENTAL.value(d, hi) < 0, msg);
-        IrrResult r = Irr.solve(d, Irr.Stage.OPTIMIZED);
+        IrrResult r = Irr.solve(d, Irr.Stage.PADE_GUESS);
         assertTrue(r.hasRoot(), msg);
         assertTrue(r.phi() >= lo - 2e-6 && r.phi() <= hi + 2e-6, msg + " phi=" + r.phi());
       }
@@ -693,13 +693,13 @@ class IrrTest {
       assertEquals(Math.log(1.1), r.phi(), 5e-6, s.name());
     }
     // Reversed signs: the rate of a borrowing is the same 10%.
-    assertEquals(0.10, Irr.solve(pairs(0, 100, 365, -110), Irr.Stage.OPTIMIZED).rate(), 5e-6);
+    assertEquals(0.10, Irr.solve(pairs(0, 100, 365, -110), Irr.Stage.PADE_GUESS).rate(), 5e-6);
   }
 
   @Test
   void zeroAndNoSolutionDirectivesCostNoEvaluations() {
     for (Irr.Stage s :
-        new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.NEWTON_FIRST, Irr.Stage.OPTIMIZED}) {
+        new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.NEWTON_FIRST, Irr.Stage.PADE_GUESS}) {
       IrrResult zero = Irr.solve(pairs(0, -100, 50, 100), s);
       assertEquals(IrrResult.Status.TERMINAL, zero.status(), s.name());
       assertEquals(IrrResult.Path.ZERO, zero.path(), s.name());
@@ -722,7 +722,7 @@ class IrrTest {
   void threeFlowsWithTwoRootsAtPhiZeroAndTwoLnTwo() {
     // -100 + 300 x - 200 x^2 with x = exp(-phi / 2): x = 1 or 1/2.
     var flows = pairs(0, -100, 100, 300, 200, -200);
-    IrrResult r = Irr.solve(flows, Irr.Stage.OPTIMIZED);
+    IrrResult r = Irr.solve(flows, Irr.Stage.PADE_GUESS);
     assertTrue(r.hasRoot());
     assertTrue(oneOf(r.phi(), 1e-5, 0, 2 * LN2), "phi = " + r.phi());
     assertEquals(Math.expm1(r.phi()), r.rate(), 1e-12);
@@ -739,7 +739,7 @@ class IrrTest {
     Analysis a = Analysis.of(Irr.digest(flows));
     assertEquals(Analysis.Directive.NEGATIVE, a.directive());
     assertTrue(a.guaranteed());
-    for (Irr.Stage s : new Irr.Stage[] {Irr.Stage.NEWTON_FIRST, Irr.Stage.OPTIMIZED}) {
+    for (Irr.Stage s : new Irr.Stage[] {Irr.Stage.NEWTON_FIRST, Irr.Stage.PADE_GUESS}) {
       IrrResult r = Irr.solve(flows, s);
       assertTrue(r.hasRoot(), s.name());
       assertEquals(-2 * LN2, r.phi(), 1e-5, s.name());
@@ -756,7 +756,7 @@ class IrrTest {
     // Newton from the fallback guess log(0.9) lands on the positive root +2 ln 2; the plan wants
     // the negative one, so the result is rejected and Brent on [1.001 * lower, 0] supplies it.
     var flows = pairs(0, 100, 100, -250, 200, 100);
-    for (Irr.Stage s : new Irr.Stage[] {Irr.Stage.NEWTON_FIRST, Irr.Stage.OPTIMIZED}) {
+    for (Irr.Stage s : new Irr.Stage[] {Irr.Stage.NEWTON_FIRST, Irr.Stage.PADE_GUESS}) {
       IrrResult r = Irr.solve(flows, s);
       assertEquals(IrrResult.Path.BRENT, r.path(), s.name());
       assertTrue(r.newtonIterations() > 0, "Newton must have been tried: " + s);
@@ -776,7 +776,7 @@ class IrrTest {
     Analysis a = Analysis.of(Irr.digest(flows));
     assertTrue(a.guaranteed());
     assertEquals(Analysis.Directive.NEGATIVE, a.directive());
-    IrrResult r = Irr.solve(flows, Irr.Stage.OPTIMIZED);
+    IrrResult r = Irr.solve(flows, Irr.Stage.PADE_GUESS);
     assertEquals(IrrResult.Path.BRENT, r.path());
     assertEquals(-40, r.phi(), 1e-5);
   }
@@ -788,7 +788,7 @@ class IrrTest {
     Analysis a = Analysis.of(Irr.digest(flows));
     assertFalse(a.guaranteed());
     for (Irr.Stage s :
-        new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.NEWTON_FIRST, Irr.Stage.OPTIMIZED}) {
+        new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.NEWTON_FIRST, Irr.Stage.PADE_GUESS}) {
       IrrResult r = Irr.solve(flows, s);
       assertEquals(IrrResult.Status.FAILED, r.status(), s.name());
       assertEquals(IrrResult.Path.NONE, r.path());
@@ -806,7 +806,7 @@ class IrrTest {
     Analysis a = Analysis.of(Irr.digest(flows));
     assertFalse(a.guaranteed());
     assertEquals(Analysis.Directive.POSITIVE, a.directive());
-    IrrResult r = Irr.solve(flows, Irr.Stage.OPTIMIZED);
+    IrrResult r = Irr.solve(flows, Irr.Stage.PADE_GUESS);
     assertTrue(r.hasRoot());
     assertTrue(oneOf(r.phi(), 1e-4, 2 * LN2, 2 * Math.log(3)), "phi = " + r.phi());
   }
@@ -825,7 +825,8 @@ class IrrTest {
     for (var flows : cases) {
       assertSame(
           Irr.solve(flows, Irr.Stage.HISTORICAL), Irr.solve(flows, SolverStrategy.HISTORICAL));
-      assertSame(Irr.solve(flows, Irr.Stage.OPTIMIZED), Irr.solve(flows, SolverStrategy.REVISED));
+      assertSame(
+          Irr.solve(flows, Irr.Stage.LOG_NEWTON), Irr.solve(flows, SolverStrategy.OPTIMIZED));
     }
   }
 
@@ -873,7 +874,7 @@ class IrrTest {
             String msg = family + " " + f + " " + index + " " + s;
             assertTrue(r.newtonIterations() <= Irr.MAX_EVALUATIONS, msg);
             assertTrue(r.derivativeEvaluations() <= Irr.MAX_EVALUATIONS, msg);
-            if ((s == Irr.Stage.NEWTON_FIRST || s == Irr.Stage.OPTIMIZED)
+            if ((s == Irr.Stage.NEWTON_FIRST || s == Irr.Stage.PADE_GUESS)
                 && d.terminal() == Digest.Terminal.NONE) {
               Analysis a = Analysis.of(d);
               boolean bracketed =
@@ -900,7 +901,7 @@ class IrrTest {
 
   @Test
   void largePositivePhiHasARepresentableRate() {
-    IrrResult r = Irr.solve(twoFlowsWithPhi(40), Irr.Stage.OPTIMIZED);
+    IrrResult r = Irr.solve(twoFlowsWithPhi(40), Irr.Stage.PADE_GUESS);
     assertEquals(40, r.phi(), 1e-4);
     assertEquals(Math.expm1(r.phi()), r.rate(), 1e-9 * r.rate());
     assertTrue(Double.isFinite(r.rate()) && r.rate() > -1);
@@ -910,7 +911,7 @@ class IrrTest {
 
   @Test
   void rateUnrepresentableOnlyWhenTheRateReallyIs() {
-    IrrResult r = Irr.solve(twoFlowsWithPhi(-40), Irr.Stage.OPTIMIZED);
+    IrrResult r = Irr.solve(twoFlowsWithPhi(-40), Irr.Stage.PADE_GUESS);
     assertEquals(-40, r.phi(), 1e-4);
     // exp(-40) is below half an ulp of 1, so the rate rounds to exactly -1.
     assertEquals(-1.0, r.rate());
@@ -920,7 +921,7 @@ class IrrTest {
 
     // The status is a pure function of representability at every stage that returns a phi root.
     for (double phi : new double[] {-45, -40, -36, -30, -20, 20, 36, 40, 60}) {
-      for (Irr.Stage s : new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.OPTIMIZED}) {
+      for (Irr.Stage s : new Irr.Stage[] {Irr.Stage.ANALYTIC_BOUNDS, Irr.Stage.PADE_GUESS}) {
         IrrResult q = Irr.solve(twoFlowsWithPhi(phi), s);
         if (!q.hasRoot()) continue;
         boolean representable = Double.isFinite(q.rate()) && q.rate() > -1;
@@ -933,7 +934,7 @@ class IrrTest {
       }
     }
     // A moderately negative phi still has a representable rate.
-    IrrResult m = Irr.solve(twoFlowsWithPhi(-30), Irr.Stage.OPTIMIZED);
+    IrrResult m = Irr.solve(twoFlowsWithPhi(-30), Irr.Stage.PADE_GUESS);
     assertTrue(m.rate() > -1);
     assertEquals(IrrResult.Status.CONVERGED, m.status());
   }
@@ -953,14 +954,15 @@ class IrrTest {
       names = {"PHI_DIRECT", "INCREMENTAL", "SMALL_POWERS", "ANALYTIC_BOUNDS"})
   void bracketedBrentDoesNotStopOnTheAbsoluteSizeOfTheFunction(Irr.Stage stage) {
     var unit = pairs(0, -100, 100, 30, 200, 100);
-    double expected = Irr.solve(unit, Irr.Stage.OPTIMIZED).phi();
+    double expected = Irr.solve(unit, Irr.Stage.PADE_GUESS).phi();
     var tiny = pairs(0, -1e-16 * 100, 100, 30e-16, 200, 100e-16);
     IrrResult r = Irr.solve(tiny, stage);
     assertTrue(r.hasRoot());
     assertEquals(expected, r.phi(), 1e-4, stage + " " + r);
   }
 
-  // ------------------------------------------------------------------------ extension stages
+  // ------------------------------------------------------------- power table, ungated guess, log
+  // step
 
   /** The power table reproduces the recurrence, including gaps above the table limit. */
   @ParameterizedTest
@@ -1040,7 +1042,7 @@ class IrrTest {
   }
 
   /**
-   * The input on which the direction gate sends the optimized solver to a remote root: without the
+   * The input on which the direction gate sends the Pade-guess stage to a remote root: without the
    * gate Newton's root, the one the historical solver returns, is kept.
    */
   @Test
@@ -1057,14 +1059,14 @@ class IrrTest {
     }
   }
 
-  /** The table changes arithmetic only: same path and counts as the optimized stage. */
+  /** The table changes arithmetic only: same path and counts as the Pade-guess stage. */
   @Test
-  void powerTableStageFollowsTheOptimizedStage() {
+  void powerTableStageFollowsThePadeGuessStage() {
     for (var frequency : Synthetic.Frequency.values())
       for (String family : new String[] {"standard", "wide", "signflips", "extreme-negative"})
         for (int i = 0; i < 8; i++) {
           var flows = Synthetic.corpusCase(frequency, 64, 0, 11, i, family);
-          IrrResult o = Irr.solve(flows, Irr.Stage.OPTIMIZED);
+          IrrResult o = Irr.solve(flows, Irr.Stage.PADE_GUESS);
           IrrResult t = Irr.solve(flows, Irr.Stage.POWER_TABLE);
           assertEquals(o.path(), t.path(), frequency + " " + family + " " + i);
           assertEquals(o.phi(), t.phi(), 1e-6 * Math.max(1, Math.abs(o.phi())));
@@ -1072,9 +1074,10 @@ class IrrTest {
   }
 
   @Test
-  void extendedStrategyIsTheLastStage() {
+  void optimizedStrategyIsTheLastStage() {
     var flows = pairs(0, -100, 180, 20, 365, 95);
-    assertEquals(Irr.solve(flows, Irr.Stage.LOG_NEWTON), Irr.solve(flows, SolverStrategy.EXTENDED));
+    assertEquals(
+        Irr.solve(flows, Irr.Stage.LOG_NEWTON), Irr.solve(flows, SolverStrategy.OPTIMIZED));
   }
 
   /** IRREGULAR_SORTED has exactly the gaps of IRREGULAR for the same seed, in ascending order. */

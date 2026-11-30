@@ -21,7 +21,7 @@ var flows = List.of(
     new Cashflow(LocalDate.of(2024, 7, 1),    200.0),
     new Cashflow(LocalDate.of(2025, 1, 1),    900.0)
 );
-IrrResult result = Irr.solve(flows, SolverStrategy.EXTENDED);
+IrrResult result = Irr.solve(flows, SolverStrategy.OPTIMIZED);
 
 // Reuse a prepared input, or run any stage of the ladder:
 var prepared = Irr.prepare(flows, Irr.Stage.LOG_NEWTON);
@@ -38,7 +38,7 @@ Flows must be in non-decreasing date order. Zero amounts are skipped. Rates cove
 
 ## The ladder
 
-`Irr.solve(flows, Irr.Stage.X)` runs any of twelve cumulative stages. `SolverStrategy.HISTORICAL` selects the historical solver (L0) and `SolverStrategy.EXTENDED` the optimized one (L11). Code identifiers are as in the source and raw data; the report uses only the stage numbers.
+`Irr.solve(flows, Irr.Stage.X)` runs any of twelve cumulative stages. `SolverStrategy.HISTORICAL` selects the historical solver (L0) and `SolverStrategy.OPTIMIZED` the optimized one (L11).
 
 | Stage | Change from the previous stage |
 |---|---|
@@ -50,7 +50,7 @@ Flows must be in non-decreasing date order. Zero amounts are skipped. Rates cove
 | L5 `SMALL_POWERS` | written-out powers 0 to 7 |
 | L6 `ANALYTIC_BOUNDS` | existence analysis, Brent on the analytic bracket |
 | L7 `NEWTON_FIRST` | Newton first (30), Brent as fallback |
-| L8 `OPTIMIZED` | Padé(1,1) guess |
+| L8 `PADE_GUESS` | Padé(1,1) guess |
 | L9 `POWER_TABLE` | integer powers from a table built by squaring (skipped on daily schedules) |
 | L10 `TRUSTED_GUESS` | Padé guess and Newton root used whatever the direction |
 | L11 `LOG_NEWTON` | a Newton step beyond the analytic bounds switches to steps on `log(P/N)` |

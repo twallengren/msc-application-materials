@@ -50,9 +50,9 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running org.example.irr.IrrTest
-[WARNING] Tests run: 116, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.707 s -- in org.example.irr.IrrTest
+[WARNING] Tests run: 116, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.709 s -- in org.example.irr.IrrTest
 [INFO] Running org.example.irr.historical.HistoricalIrrTest
-[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.example.irr.historical.HistoricalIrrTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in org.example.irr.historical.HistoricalIrrTest
 [INFO] Running org.example.irr.ParityTest
 
 Parity, historical vs optimized (cases per outcome)
@@ -62,10 +62,10 @@ excluded                         0               0               0              
 extreme-negative                 0               0               0            2304               0            2304
 extreme-positive              1703               0               0             601               0               0
 jcurve                        2304               0               0               0               0               0
-signflips                     2106             145               0              53               0              20
+signflips                     2232              19               0              53               0              20
 standard                      2304               0               0               0               0               0
 wide                          2304               0               0               0               0               0
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.106 s -- in org.example.irr.ParityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.823 s -- in org.example.irr.ParityTest
 [INFO] Running org.example.irr.StressTest
 
 Stress outcomes by family and stage (status/path=count)
@@ -76,7 +76,7 @@ dominance
   INCREMENTAL          FAILED/NONE=322 RATE_UNREPRESENTABLE/NEWTON=2
   LOG_NEWTON           NO_SOLUTION/NONE=324
   NEWTON_FIRST         NO_SOLUTION/NONE=324
-  OPTIMIZED            NO_SOLUTION/NONE=324
+  PADE_GUESS           NO_SOLUTION/NONE=324
   PHI_DIRECT           FAILED/NONE=324
   POWER_TABLE          NO_SOLUTION/NONE=324
   PRIMITIVE_ARRAYS     FAILED/NONE=324
@@ -89,7 +89,7 @@ excluded
   INCREMENTAL          TERMINAL/TERMINAL=324
   LOG_NEWTON           TERMINAL/TERMINAL=324
   NEWTON_FIRST         TERMINAL/TERMINAL=324
-  OPTIMIZED            TERMINAL/TERMINAL=324
+  PADE_GUESS           TERMINAL/TERMINAL=324
   PHI_DIRECT           TERMINAL/TERMINAL=324
   POWER_TABLE          TERMINAL/TERMINAL=324
   PRIMITIVE_ARRAYS     TERMINAL/TERMINAL=324
@@ -102,7 +102,7 @@ extreme-negative
   INCREMENTAL          FAILED/NONE=324
   LOG_NEWTON           CONVERGED/BRENT=3 CONVERGED/NEWTON=321
   NEWTON_FIRST         CONVERGED/BRENT=324
-  OPTIMIZED            CONVERGED/BRENT=324
+  PADE_GUESS           CONVERGED/BRENT=324
   PHI_DIRECT           FAILED/NONE=324
   POWER_TABLE          CONVERGED/BRENT=324
   PRIMITIVE_ARRAYS     MINUS_ONE_FALLBACK/MINUS_ONE=324
@@ -115,7 +115,7 @@ extreme-positive
   INCREMENTAL          CONVERGED/NEWTON=324
   LOG_NEWTON           CONVERGED/NEWTON=324
   NEWTON_FIRST         CONVERGED/NEWTON=324
-  OPTIMIZED            CONVERGED/BRENT=1 CONVERGED/NEWTON=323
+  PADE_GUESS           CONVERGED/BRENT=1 CONVERGED/NEWTON=323
   PHI_DIRECT           CONVERGED/NEWTON=324
   POWER_TABLE          CONVERGED/BRENT=1 CONVERGED/NEWTON=323
   PRIMITIVE_ARRAYS     CONVERGED/NEWTON=209 FAILED/NONE=115
@@ -128,7 +128,7 @@ jcurve
   INCREMENTAL          CONVERGED/BRENT=324
   LOG_NEWTON           CONVERGED/NEWTON=324
   NEWTON_FIRST         CONVERGED/NEWTON=324
-  OPTIMIZED            CONVERGED/NEWTON=324
+  PADE_GUESS           CONVERGED/NEWTON=324
   PHI_DIRECT           CONVERGED/BRENT=324
   POWER_TABLE          CONVERGED/NEWTON=324
   PRIMITIVE_ARRAYS     CONVERGED/BRENT=324
@@ -141,7 +141,7 @@ signflips
   INCREMENTAL          CONVERGED/BRENT=288 CONVERGED/NEWTON=36
   LOG_NEWTON           CONVERGED/NEWTON=324
   NEWTON_FIRST         CONVERGED/BRENT=11 CONVERGED/NEWTON=313
-  OPTIMIZED            CONVERGED/BRENT=11 CONVERGED/NEWTON=313
+  PADE_GUESS           CONVERGED/BRENT=11 CONVERGED/NEWTON=313
   PHI_DIRECT           CONVERGED/BRENT=288 CONVERGED/NEWTON=36
   POWER_TABLE          CONVERGED/BRENT=11 CONVERGED/NEWTON=313
   PRIMITIVE_ARRAYS     CONVERGED/BRENT=288 CONVERGED/NEWTON=27 FAILED/NONE=5 MINUS_ONE_FALLBACK/MINUS_ONE=4
@@ -154,7 +154,7 @@ standard
   INCREMENTAL          CONVERGED/BRENT=324
   LOG_NEWTON           CONVERGED/NEWTON=324
   NEWTON_FIRST         CONVERGED/NEWTON=324
-  OPTIMIZED            CONVERGED/NEWTON=324
+  PADE_GUESS           CONVERGED/NEWTON=324
   PHI_DIRECT           CONVERGED/BRENT=324
   POWER_TABLE          CONVERGED/NEWTON=324
   PRIMITIVE_ARRAYS     CONVERGED/BRENT=324
@@ -167,14 +167,14 @@ wide
   INCREMENTAL          CONVERGED/BRENT=283 CONVERGED/NEWTON=41
   LOG_NEWTON           CONVERGED/NEWTON=324
   NEWTON_FIRST         CONVERGED/NEWTON=324
-  OPTIMIZED            CONVERGED/NEWTON=324
+  PADE_GUESS           CONVERGED/NEWTON=324
   PHI_DIRECT           CONVERGED/BRENT=283 CONVERGED/NEWTON=41
   POWER_TABLE          CONVERGED/NEWTON=324
   PRIMITIVE_ARRAYS     CONVERGED/BRENT=283 CONVERGED/NEWTON=41
   SMALL_POWERS         CONVERGED/BRENT=283 CONVERGED/NEWTON=41
   TRUSTED_GUESS        CONVERGED/NEWTON=324
 max residual: {BRENT/X_BRENT=2.4335339776199815E-6, NEWTON=1.9919540124516804E-13}
-[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.13 s -- in org.example.irr.StressTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.96 s -- in org.example.irr.StressTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -231,10 +231,10 @@ max residual: {BRENT/X_BRENT=2.4335339776199815E-6, NEWTON=1.9919540124516804E-1
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running org.example.irr.bench.LibraryTest
-2026-11-23T20:22:26.855539Z main ERROR Log4j API could not find a logging provider.
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.901 s -- in org.example.irr.bench.LibraryTest
+2026-11-30T19:37:40.935825Z main ERROR Log4j API could not find a logging provider.
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.877 s -- in org.example.irr.bench.LibraryTest
 [INFO] Running org.example.irr.bench.StudyTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.648 s -- in org.example.irr.bench.StudyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.633 s -- in org.example.irr.bench.StudyTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -281,12 +281,12 @@ max residual: {BRENT/X_BRENT=2.4335339776199815E-6, NEWTON=1.9919540124516804E-1
 [INFO] ------------------------------------------------------------------------
 [INFO] Reactor Summary for irr-java 1.0.0:
 [INFO] 
-[INFO] irr-java ........................................... SUCCESS [  0.479 s]
-[INFO] irr-core ........................................... SUCCESS [ 17.709 s]
-[INFO] irr-benchmarks ..................................... SUCCESS [  5.043 s]
+[INFO] irr-java ........................................... SUCCESS [  0.449 s]
+[INFO] irr-core ........................................... SUCCESS [ 19.330 s]
+[INFO] irr-benchmarks ..................................... SUCCESS [  4.906 s]
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  23.321 s
-[INFO] Finished at: 2026-11-23T20:22:28Z
+[INFO] Total time:  24.778 s
+[INFO] Finished at: 2026-11-30T19:37:44Z
 [INFO] ------------------------------------------------------------------------
