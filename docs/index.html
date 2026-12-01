@@ -95,12 +95,24 @@
 
   <section class="project" id="irr">
     <span class="status done">Complete</span>
-    <h2>Understanding IRR performance in Java</h2>
-    <p class="subtitle">From a historical solver to an optimized one, one change at a time</p>
+    <h2>A 24× faster IRR solver, one measured change at a time</h2>
+    <p class="subtitle">A case study in Java 21: two solvers, eleven changes, every one timed</p>
 
-    <p>Internal rate of return is the root of a sum of discounted cashflows. This study rebuilds two period-IRR solvers in Java 21: a historical one (boxed pairs, one <code>Math.pow</code> per cashflow, Brent's method with a Newton fallback) and an optimized one (primitive arrays, a logarithmic coordinate with a multiplicative recurrence, analytic bounds that prove whether a root exists, Newton first from a rational guess, a logarithmic step far from zero). Eleven cumulative changes connect them, and each stage is timed with JMH on seven classes of input.</p>
+    <p>The internal rate of return (IRR) is the standard measure of how an investment performed. There is no formula for it: every IRR is found by numerical root finding, and the equation can have no root at all, or several. This study rebuilds a historical solver, assembled from general-purpose library root finders, and an optimized one. It connects them by eleven cumulative changes and times every change on seven kinds of input, so each gain or loss is traced to the change that caused it.</p>
 
     <h3>Results</h3>
+    <ul class="facts">
+      <li><strong>24 times faster on ordinary cashflows:</strong> 1.1 µs against 26 µs for 256 flows. Cheaper arithmetic gives about a factor of ten, and needing fewer evaluations gives the rest.</li>
+      <li><strong>Different outcomes on hard inputs.</strong> Where no rate exists, the optimized solver proves it from the cashflows in 17 ns; the historical solver fails after 2.7 ms. Where the rate lies outside the historical search range, it finds all 64 test rates; the historical solver finds 48 of 64 above the range and none below it.</li>
+      <li><strong>It scales.</strong> Independent solves reach 11.7 million per second on 8 cores, 33 times the historical solver's throughput.</li>
+    </ul>
+
+    <h3>What measuring showed</h3>
+    <ul class="facts">
+      <li>One optimization made payments at irregular intervals slower. An experiment that reorders the same payment gaps ties about two thirds of the cost to unpredictable branches, and a branch-free table of powers removes it.</li>
+      <li>One explanation for a slow case was wrong. The measurement that rejected it led to the real cause and a fix that cut 43 evaluations to 5.</li>
+    </ul>
+
     <table>
       <thead><tr><th>Measurement (256 daily flows unless stated)</th><th class="num">Historical</th><th class="num">Optimized</th><th class="num">Ratio</th></tr></thead>
       <tbody>
@@ -108,17 +120,13 @@
         <tr><td>Solve, prepared input</td><td class="num">26.4 µs</td><td class="num">1.11 µs</td><td class="num">23.8×</td></tr>
         <tr><td>Solve, wide range of roots</td><td class="num">70.2 µs</td><td class="num">1.44 µs</td><td class="num">48.6×</td></tr>
         <tr><td>Solve, irregular gaps</td><td class="num">26.1 µs</td><td class="num">1.23 µs</td><td class="num">21.2×</td></tr>
+        <tr><td>Solve, from calendar dates</td><td class="num">34.4 µs</td><td class="num">5.04 µs</td><td class="num">6.8×</td></tr>
       </tbody>
     </table>
-    <ul class="facts">
-      <li>Where the root lies outside the historical search bracket, the historical solver returns 48 of 64 roots above it and none below it. The optimized solver returns all of them.</li>
-      <li>Where no rate exists, the optimized solver proves it in 17 ns; the historical solver fails after 2.7 ms. A logarithmic form of the Newton step finds rates close to −100% in about five evaluations.</li>
-      <li>An experiment that reorders the same payment gaps attributes about two thirds of the cost of integer powers on irregular schedules to unpredictable branches; a branch-free power table removes it.</li>
-      <li>On 16 hardware threads the optimized solver reaches 11.7 million solves per second. It is 8 to 12 times faster than an open-source XIRR library on dated input, and Apache POI's periodic IRR, given a good guess, is faster when dates must be digested.</li>
-    </ul>
+    <p style="margin-top:12px">The report opens with a six-page brief; a technical appendix gives the method, every change and every table.</p>
 
     <ul class="links">
-      <li><a href="https://github.com/twallengren/msc-application-materials/blob/main/projects/irr-java/report/report.pdf">Report (PDF)</a></li>
+      <li><a href="https://github.com/twallengren/msc-application-materials/blob/main/projects/irr-java/report/report.pdf">Report (PDF): six-page brief and appendix</a></li>
       <li><a href="https://github.com/twallengren/msc-application-materials/tree/main/projects/irr-java">Code and README</a></li>
       <li><a href="https://github.com/twallengren/msc-application-materials/tree/main/projects/irr-java/results">Raw measurements</a></li>
     </ul>

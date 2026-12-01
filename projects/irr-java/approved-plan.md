@@ -7,7 +7,7 @@ This is the project description. It states the two solvers being compared, the c
 - Java 21 numerical library and standalone JMH module, built with Maven Wrapper; dependency and plugin versions pinned.
 - Correctness tests, deterministic synthetic generators, a stress suite, and a runnable demonstration.
 - Benchmark commands, raw measurement output, and reproducible table and plot generation.
-- A 10–15-page LaTeX technical report and a concise README.
+- A LaTeX report (a short brief followed by a technical appendix) and a concise README.
 
 ## 2. Input and conventions
 
@@ -249,4 +249,4 @@ Rules:
 
 ## 8. Report
 
-A4, 11-point `article`, 10–15 pages, with numbered equations, tables, figures and BibTeX references, built by `latexmk -pdf`. Tables and plots are generated from raw benchmark JSON by a Python script with pinned dependencies. Remembered figures from earlier informal timing are kept separate from these measurements. No minimum speedup is required; conclusions follow the evidence.
+A4, 11-point `article`, a brief of about six pages followed by a technical appendix, with numbered equations, tables, figures and BibTeX references, built by `latexmk -pdf`. Tables and plots are generated from raw benchmark JSON by a Python script with pinned dependencies. Remembered figures from earlier informal timing are kept separate from these measurements. No minimum speedup is required; conclusions follow the evidence.

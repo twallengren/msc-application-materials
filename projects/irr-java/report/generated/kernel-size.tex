@@ -2,7 +2,7 @@
 \toprule
  & \multicolumn{5}{c}{Time per evaluation ($\mu$s)} & \multicolumn{2}{c}{Ratio [envelope]} \\
 \cmidrule(lr){2-6}\cmidrule(lr){7-8}
-Flows & Historical pow & Historical autodiff & Phi direct value & Phi incr. value & Phi incr. both & Pow/incr.\ value & Autodiff/incr.\ both \\
+Flows & Historical: one power per flow & Historical: value and derivative & One exp per flow & Running product & Running product: value and derivative & Pow/incr.\ value & Autodiff/incr.\ both \\
 \midrule
 100 & 1.774 $\pm$ 0.050 & 15.25 $\pm$ 0.13 & 0.692 $\pm$ 0.009 & 0.110 $\pm$ 0.001 & 0.133 $\pm$ 0.001 & 16.15 [15.51, 16.81] & 114.32 [112.71, 115.95] \\
 365 & 6.464 $\pm$ 0.115 & 55.74 $\pm$ 0.34 & 2.494 $\pm$ 0.014 & 0.379 $\pm$ 0.002 & 0.461 $\pm$ 0.004 & 17.07 [16.67, 17.47] & 120.80 [119.03, 122.61] \\

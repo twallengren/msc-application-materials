@@ -2,7 +2,7 @@
 
 Technical case studies supporting an MSc application. The landing page is at **https://twallengren.github.io/msc-application-materials/** (source in [`docs/`](docs/index.html)).
 
-- **[Understanding IRR performance in Java](projects/irr-java/README.md):** two period-IRR solvers in Java 21 and the twelve cumulative changes between and beyond them, with correctness tests, retained JMH measurements and a [report](projects/irr-java/report/report.pdf).
+- **[A 24× faster IRR solver](projects/irr-java/README.md):** two IRR solvers in Java 21, a historical one and an optimized one, and the eleven cumulative changes that connect them, with correctness tests, retained JMH measurements and a [report](projects/irr-java/report/report.pdf) that opens with a six-page brief.
 
 Further case studies will be added as they are completed.
 

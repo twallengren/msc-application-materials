@@ -47,8 +47,8 @@ ROOT_STATUS=('CONVERGED','RATE_UNREPRESENTABLE')
 WORD={'MINUS_ONE_FALLBACK':r'$-$100\% fallback','NO_SOLUTION':'no solution','FAILED':'failed','TERMINAL':'terminal'}
 SIZES=[100,365,1000,3650,10000]
 KSIZE_CALLS=['OLD_POW_VALUE','OLD_AUTODIFF','PHI_DIRECT_VALUE','PHI_INCREMENTAL_VALUE','PHI_INCREMENTAL_BOTH']
-KSIZE_LABEL={'OLD_POW_VALUE':'Historical pow','OLD_AUTODIFF':'Historical autodiff','PHI_DIRECT_VALUE':'Phi direct value',
-             'PHI_INCREMENTAL_VALUE':'Phi incr. value','PHI_INCREMENTAL_BOTH':'Phi incr. both'}
+KSIZE_LABEL={'OLD_POW_VALUE':'Historical: one power per flow','OLD_AUTODIFF':'Historical: value and derivative','PHI_DIRECT_VALUE':'One exp per flow',
+             'PHI_INCREMENTAL_VALUE':'Running product','PHI_INCREMENTAL_BOTH':'Running product: value and derivative'}
 CALLS=['OLD_POW_VALUE','OLD_AUTODIFF','ARRAY_POW_VALUE','ARRAY_ANALYTIC_BOTH','PHI_DIRECT_VALUE','PHI_DIRECT_BOTH',
        'PHI_GENERIC_VALUE','PHI_INCREMENTAL_VALUE','PHI_INCREMENTAL_BOTH','PHI_TABLE_VALUE','PHI_TABLE_BOTH','PHI_TABLE_LOG']
 GAP_CALLS=['PHI_DIRECT_VALUE','PHI_GENERIC_VALUE','PHI_INCREMENTAL_VALUE','PHI_TABLE_VALUE']
@@ -346,7 +346,7 @@ head=(' & '+' & '.join(rf'\multicolumn{{2}}{{c}}{{{label}}}' for _,_,label in SE
       'Threads & '+' & '.join([r'$10^3$/s & $\times$']*4))
 table('scaling.tex','r'*9,head,body)
 
-# ---------- 8b'. summary table for the introduction: historical (L0) against optimized (L11) ----------
+# ---------- 8b'. summary table (appendix, Results): historical (L0) against optimized (L11) ----------
 def evals(r):
     cs=rows_for(r);return mean(cs,'values')+mean(cs,'derivatives')
 def ends(method,family,**over):
@@ -530,6 +530,41 @@ if not SMOKE:
     ax.set_xlabel('ns per evaluation (log scale)');ax.grid(axis='x',alpha=.2,which='major');ax.set_axisbelow(True)
     ax.legend(frameon=False,fontsize=8,loc='lower right',title='Schedule',title_fontsize=8)
     save(fig,'kernel-schedule')
+
+    # Gap-order experiment: one evaluation of 256 flows, three gap patterns x three kernels.
+    GAPF=[('EVERY_37_DAYS','Fixed gap of 37 days'),('IRREGULAR_SORTED','Irregular gaps, sorted'),('IRREGULAR','Same gaps, random order')]
+    GAPM=[('PHI_INCREMENTAL_VALUE','Running product, branching integer power'),('PHI_TABLE_VALUE','Running product, power table'),('PHI_DIRECT_VALUE','One exp per flow')]
+    gv=[[kern(c,frequency=f)['ns'] for c,_ in GAPM] for f,_ in GAPF]
+    gshades=['#0b3a4a','#5fa3ba','#d3e4eb'];ghatch=[None,'////','..']
+    fig,ax=plt.subplots(figsize=(6.0,2.9))
+    bw=.26
+    for j,(c,label) in enumerate(GAPM):
+        xs=[i+(j-1)*bw for i in range(len(GAPF))];ys=[gv[i][j] for i in range(len(GAPF))]
+        ax.bar(xs,ys,width=bw*.92,color=gshades[j],edgecolor=HUE,linewidth=.5,hatch=ghatch[j],label=label)
+        for x,y in zip(xs,ys):ax.text(x,y+max(map(max,gv))*.012,sig3(float(f'{y:.3g}')),ha='center',va='bottom',fontsize=7)
+    ax.set_ylim(0,max(map(max,gv))*1.12)  # linear: the largest ratio is below 14x and bars should start at zero
+    ax.set_xticks(range(len(GAPF)),[l for _,l in GAPF]);ax.set_ylabel('ns per evaluation of 256 flows')
+    ax.grid(axis='y',alpha=.2,which='major');ax.set_axisbelow(True);ax.legend(frameon=False,fontsize=7.5,loc='upper left')
+    save(fig,'gap-order')
+
+    # Near -100 %: extreme-negative class, prepared input, stages L5..L11.
+    NS=range(5,12)
+    nr=[lad('prepared','extreme-negative',STAGES[i]) for i in NS]
+    ncs=[rows_for(r) for r in nr]
+    nv=[r['ns']/1000 for r in nr]
+    fig,ax=plt.subplots(figsize=(6.0,2.6))
+    lo=min(nv)/1.6
+    for k,(v,cs) in enumerate(zip(nv,ncs)):
+        full=roots(cs)==64
+        ax.barh(k,v-lo,left=lo,height=.66,color=HUE,alpha=1 if full else .35,hatch=None if full else '////',edgecolor='none' if full else HUE,linewidth=.6)
+        ax.text(v*1.1,k,f'{roots(cs)}/64 roots, {mean(cs,"values")+mean(cs,"derivatives"):.1f} evaluations',va='center',fontsize=7)
+    ax.set_xscale('log');ax.set_xlim(lo,max(nv)*14);ax.set_ylim(len(nv)-.4,-.6)
+    ax.set_yticks(range(len(nv)),[LABELS[i] for i in NS],fontsize=7.5)
+    ax.set_xlabel(r'$\mu$s per input (log scale)',fontsize=8);ax.tick_params(axis='x',labelsize=7)
+    ax.grid(axis='x',alpha=.2,which='major');ax.set_axisbelow(True)
+    ax.legend(handles=[Patch(facecolor=HUE,label='all 64 roots returned'),Patch(facecolor=HUE,alpha=.35,hatch='////',edgecolor=HUE,label='not all roots returned')],
+              frameon=False,fontsize=7,loc='lower right')
+    save(fig,'near-minus-one')
 
 # ---------- 10. metrics, measurements.csv, summary.json ----------
 NUMBER={1:'One',2:'Two',4:'Four',8:'Eight',16:'Sixteen'}
