@@ -386,6 +386,33 @@ tm_=THREADS[-1];sh,so=scaling[(tm_,'standard','HISTORICAL')][0],scaling[(tm_,'st
 body.append(f"Solves per second, {tm_} hardware threads & {sh/1e6:.3f} million & {so/1e6:.1f} million & {so/sh:.0f}$\\times$ more")
 body.append(f"Gain over one thread & {sh/scaling[(t0,'standard','HISTORICAL')][0]:.1f}$\\times$ & {so/scaling[(t0,'standard',LAST)][0]:.1f}$\\times$ & ---")
 table('summary.tex','@{}p{0.4\\linewidth}rrl@{}',r'Measure (256 flows unless stated) & Historical & Optimized & Change',body)
+# ---------- 8b''. improvements table (brief, page 1): every change on the input it is aimed at ----------
+# A ratio is printed only when both stages return all 64 roots; otherwise the two times stand alone.
+def step(family,before,after,**over):
+    a,b=lad('prepared',family,before,**over),lad('prepared',family,after,**over)
+    cell=f"{short(a)} $\\to$ {short(b)}"
+    return cell+(f" ({a['ns']/b['ns']:.1f}$\\times$)" if all_roots(a) and all_roots(b) else '')
+def nroots(family,stage):return roots(rows_for(lad('prepared',family,stage)))
+def evs(family,stage):return evals(lad('prepared',family,stage))
+if not SMOKE:
+    dom_a,dom_b=lad('prepared','dominance','SMALL_POWERS'),lad('prepared','dominance','ANALYTIC_BOUNDS')
+    body=[
+     f"L1 & Plain arrays, filled in one pass & Reading the input from dates & {short(prep_h)} $\\to$ {short(prep_d)} ({prep_h['ns']/prep_d['ns']:.1f}$\\times$)",
+     f"L2 & Derivative from a formula & Solves that use Newton's method & {step('extreme-positive','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE')}",
+     f"L3 & An exponential for each power & Ordinary cashflows & {step('standard','ANALYTIC_DERIVATIVE','PHI_DIRECT')}",
+     f"L4 & Running product & Daily payments & {step('standard','PHI_DIRECT','INCREMENTAL')}",
+     f"L5 & Fixed sequences for small powers & Weekly payments & {step('standard','INCREMENTAL','SMALL_POWERS',frequency='WEEKLY')}",
+     f"L6 & Bounds on the rate & No rate exists & {short(dom_a)}, fails $\\to$ {short(dom_b)}, proved",
+     f" & & Rate close to $-100\\%$ & {nroots('extreme-negative','SMALL_POWERS')} $\\to$ {nroots('extreme-negative','ANALYTIC_BOUNDS')} of 64 rates found",
+     f"L7 & Newton's method first & Ordinary cashflows & {step('standard','ANALYTIC_BOUNDS','NEWTON_FIRST')}",
+     f"L8 & A closer starting estimate & Ordinary cashflows & {step('standard','NEWTON_FIRST','PADE_GUESS')}",
+     f"L9 & Table of powers & Irregular payment dates & {step('standard','PADE_GUESS','POWER_TABLE',frequency='IRREGULAR')}",
+     f"L10 & Keep the rate Newton finds & Cashflows with several rates & {step('signflips','POWER_TABLE','TRUSTED_GUESS')}",
+     f"L11 & Newton step on $\\log(P/N)$ & Rate close to $-100\\%$ & {step('extreme-negative','TRUSTED_GUESS',LAST)}"]
+    table('improvements.tex','@{}llll@{}','& Change & Measured on & Time, before $\\to$ after',body)
+    macro('EvalsBounds',evs('standard','ANALYTIC_BOUNDS'),'mean evaluations per solve, standard, L6',1)
+    macro('EvalsNewtonFirst',evs('standard','NEWTON_FIRST'),'mean evaluations per solve, standard, L7',1)
+    macro('EvalsPade',evs('standard','PADE_GUESS'),'mean evaluations per solve, standard, L8',1)
 # ---------- 8c. library comparison: our solvers against org.decampo:xirr and Apache POI Irr ----------
 def libkey(amounts,family,frequency,solver):
     return dict(configuration=BASE,seed='42',amounts=amounts,family=family,frequency=frequency,solver=solver)

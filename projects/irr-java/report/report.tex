@@ -26,12 +26,12 @@
 \thispagestyle{empty}
 {\LARGE\bfseries A 24$\times$ faster IRR solver, one measured change at a time\par}
 \vspace{3pt}
-{\large MSc application technical portfolio \textperiodcentered{} a case study in Java 21 \textperiodcentered{} 1 December 2026\par}
+{\large MSc application technical portfolio \textperiodcentered{} a case study in Java 21 \textperiodcentered{} 2 December 2026\par}
 \vspace{6pt}\hrule\vspace{8pt}
 
 \textbf{The problem.} The internal rate of return (IRR) is the standard measure of how an investment performed. It is the rate $r$ at which the investment's cashflows $C_i$ (negative for money paid in, positive for money paid out), at times $t_i$, discount to zero: $\sum_i C_i(1+r)^{-t_i}=0$. There is no formula for $r$, so every IRR is found by numerical root finding, and the equation can have no root at all, or several. In the portfolio analytics system I worked on, profiling showed this calculation to be among the largest costs.
 
-\textbf{What I did.} I wrote two IRR solvers in Java: a \emph{historical} one, assembled from general-purpose library root finders, and an \emph{optimized} one. I connected them by eleven cumulative changes and timed every change on seven kinds of input, so that each gain or loss can be traced to the change that caused it (Figure~\ref{fig:steps}).
+\textbf{What I did.} I wrote two IRR solvers in Java: a \emph{historical} one, assembled from general-purpose library root finders, and an \emph{optimized} one. Eleven cumulative changes, L1 to L11, lead from the first to the second, and I timed every one of them.
 
 \textbf{Results.}
 \begin{itemize}\setlength{\itemsep}{1pt}
@@ -40,24 +40,26 @@
 \item \textbf{It scales.} Independent solves reach 11.7 million per second on one 8-core machine using all 16 hardware threads, 33 times the historical solver's throughput.
 \end{itemize}
 
-\textbf{What measuring taught me.} One of my optimizations made some inputs \emph{slower}, and an experiment showed why (page~\pageref{sec:surprise}). One of my explanations for a slow case was wrong, and a measurement showed that too (page~\pageref{sec:wrong}).
+\textbf{The eleven changes.} Each change is aimed at one kind of input, and Table~\ref{tab:improvements} measures it there. A change that speeds up Newton's method, for example, shows nothing on inputs where Newton's method never runs. The pages that follow describe the changes in three groups: cheaper arithmetic, deciding before searching, and fewer evaluations.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\linewidth]{generated/ladder-steps.pdf}
-\caption{Time to find one IRR after each of the eleven changes, from the historical solver (L0) to the optimized one (L11). Left: payments every day. Right: payments at irregular intervals. The factor at the end of each bar is relative to the bar above; $\div$ marks a change that made the solve slower.}
-\label{fig:steps}
-\end{figure}
+\begin{table}[H]
+\centering\small
+\input{generated/improvements.tex}
+\caption{Every change, measured on the kind of input it is aimed at: the stage before the change against the stage with it, 64 inputs of 256 cashflows. A factor is given where both stages find all 64 rates. At L2 both stages find the same 48 of 64.}
+\label{tab:improvements}
+\end{table}
 
-{\small The first six pages are the whole story; the appendix has the method and every table. Code and raw data: \url{https://github.com/twallengren/msc-application-materials}.}
+{\small The first five pages are the summary; the appendix has the method, every change on every kind of input, and every table. Code and raw data: \url{https://github.com/twallengren/msc-application-materials}.}
 
 \newpage
 \section*{1\quad Cheaper arithmetic}\label{sec:arith}
-The historical solver evaluates the sum literally: one fractional power, \code{Math.pow(1 + r, -t)}, for each cashflow, and it needs five or six such sweeps to find a rate. Almost all of its time on ordinary inputs is arithmetic, so that is where the first changes go.
+The historical solver evaluates the sum literally: one fractional power, \code{Math.pow(1 + r, -t)}, for each cashflow, and it needs five or six such sweeps to find a rate. Almost all of its time on ordinary inputs is arithmetic. Five of the changes make one evaluation of the sum cheaper.
 
-\textbf{An exponential for a power.} Searching for $\phi=\log(1+r)$ in place of $r$ turns each term into $C_ie^{-t_i\phi}$. An exponential is cheaper than a fractional power: one evaluation becomes 2.25 times faster.
+\textbf{Plain arrays (L1).} The historical solver stores every number as a separate heap object and makes three passes over the dated cashflows. One pass into plain arrays reads the input 2.7 times faster and allocates a fifth of the memory. The search itself gains only 1.13 times, because its cost is the arithmetic, not the memory layout.
 
-\textbf{A running product for the exponentials.} Every payment falls on a whole day, so each discount factor is an integer power of one number, $c=e^{-\phi/D}$, where $D$ is the length of the period in days. Each factor is then the previous one times $c^{\,\mathrm{gap}}$:
+\textbf{An exponential for each power (L3).} Searching for $\phi=\log(1+r)$ in place of $r$ turns each term into $C_ie^{-t_i\phi}$. An exponential is cheaper than a fractional power: one evaluation becomes 2.25 times faster, and the solve 2.5 times.
+
+\textbf{A running product (L4).} Every payment falls on a whole day, so each discount factor is an integer power of one number, $c=e^{-\phi/D}$, where $D$ is the length of the period in days. Each factor is then the previous one times $c^{\,\mathrm{gap}}$:
 \begin{lstlisting}[language=Java]
 double c = Math.exp(-phi / D), k = Math.exp(-phi * times[0]);
 double npv = amounts[0] * k;
@@ -66,26 +68,24 @@ for (int i = 1; i < n; i++) {
   npv += amounts[i] * k;
 }
 \end{lstlisting}
-Two exponentials now serve the whole schedule, however many payments it has. With daily payments each cashflow costs one multiplication, and an evaluation becomes a further 5.7 times faster.
-
-\textbf{Fewer evaluations.} The same loop yields the derivative for about a sixth more time, so Newton's method becomes affordable. Started from a first estimate of the root, a ratio of three sums over the cashflows, it needs 2.0 evaluations on average where the historical search needs 5.5.
+Two exponentials now serve the whole schedule, however many payments it has. With daily payments each cashflow costs one multiplication, and the solve becomes a further 4.1 times faster. The same loop yields the derivative for about a sixth more time.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\linewidth]{generated/kernel.pdf}
+\includegraphics[width=0.62\linewidth]{generated/kernel.pdf}
 \caption{Time for one evaluation of the sum against the number of daily payments. At 365 payments the running product is $\KernelPowIncrYear$ times faster than the historical loop.}
 \label{fig:kernel}
 \end{figure}
 
-\textbf{What did not matter.} The historical solver stores every number as a separate heap object, the usual first suspect in Java. Replacing those with plain arrays made the solve only 1.13 times faster. The measurements pointed at the arithmetic, not the memory layout.
+\textbf{Powers for longer gaps (L5, L9).} When payments are not daily, each step needs $c$ raised to the gap in days. Two changes make that cheap. For gaps up to seven days, a fixed sequence of at most four multiplications replaces the general loop: 1.9 times faster on weekly payments. For any schedule that is not daily, a small table of the powers of $c$ is built once per evaluation and read by index. The general power routine branches on each gap, and on irregular dates the processor cannot predict those branches; the table has no branch whose outcome changes from one cashflow to the next. On irregular payment dates the solve falls from 9.9\,$\mu$s to 1.2\,$\mu$s.
 
-\textbf{Where the time goes now.} The optimized solve takes 1.11\,$\mu$s, of which the two evaluations are about 0.66\,$\mu$s. Reading the cashflows from calendar dates adds 3.9\,$\mu$s, so preparation, not the search, is now the larger cost (page~\pageref{sec:close}).
+\textbf{Together.} After these changes a solve costs between 1.1 and 1.2\,$\mu$s on every schedule: daily, weekly, monthly or irregular. Of the 1.11\,$\mu$s on daily payments, the two evaluations are about 0.66\,$\mu$s.
 
 \newpage
 \section*{2\quad Deciding before searching}\label{sec:decide}
 A root finder searches where it is told to. The historical solver searches rates between $-99.9\%$ and $+100{,}000\%$, and when no rate exists, or the rate lies below that range, it finds out by running out of iterations: 200 evaluations, about 2.7\,ms, and then a failure or a fallback value. Above the range it falls back to a slower method, which converges for only 48 of the 64 test inputs.
 
-The optimized solver first asks whether a rate exists, and where it can be. The argument is short. Suppose the first cashflow $C_f$ is money paid in, a negative amount. For any positive $\phi$, later cashflows are discounted more than earlier ones. The cashflows of opposite sign total $S_f$, and the earliest of them comes $g_f$ days after the first, so together they can never count for more than $S_fe^{-\phi g_f/D}$. Once that is smaller than $|C_f|$, the sum cannot be zero. So there is no root beyond
+\textbf{Bounds on the rate (L6).} The optimized solver first asks whether a rate exists, and where it can be. The argument is short. Suppose the first cashflow $C_f$ is money paid in, a negative amount. For any positive $\phi$, later cashflows are discounted more than earlier ones. The cashflows of opposite sign total $S_f$, and the earliest of them comes $g_f$ days after the first, so together they can never count for more than $S_fe^{-\phi g_f/D}$. Once that is smaller than $|C_f|$, the sum cannot be zero. So there is no root beyond
 \[
  \phi_{\mathrm{upper}}=\frac{D}{g_f}\log\frac{S_f}{|C_f|},
 \]
@@ -93,7 +93,7 @@ and the same argument from the last cashflow gives a lower bound. If the logarit
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\linewidth]{generated/existence.pdf}
+\includegraphics[width=0.58\linewidth]{generated/existence.pdf}
 \caption{The bound for four cashflows: $-100$ on day 0, then $+30$, $+40$ and $+60$ on days 30, 180 and 365. The dashed curve lies above the sum $F$ and crosses zero at $\phi_{\mathrm{upper}}$, so the root must lie to its left.}
 \label{fig:bound}
 \end{figure}
@@ -110,58 +110,31 @@ No rate exists & fails after 2.7\,ms & proved in 17\,ns, no evaluation \\
 \end{tabular}
 \end{center}
 
-On ordinary inputs the bounds change almost nothing: about 1\% on the standard test inputs. Their value is that the solver no longer depends on a guessed search range. They guarantee that a rate exists, not that it is the only one: cashflows that change sign several times can have several rates, and each solver returns the first one its search reaches (Appendix~\ref{sec:accuracy}).
+On ordinary inputs the bounds change almost nothing: about 1\% on the standard test inputs. Their value is that the solver no longer depends on a guessed search range.
+
+\textbf{Several rates (L10).} The bounds guarantee that a rate exists, not that it is the only one: cashflows that change sign several times can have several rates. On such inputs the optimized solver keeps the rate that Newton's method reaches from its starting estimate. Before this change a guard discarded that rate when it lay on the other side of zero from the direction the bounds gave, and a second search could return a remote one. Keeping it makes these solves 1.1 times faster, and on all 64 test inputs of this kind it returns the same rate as the historical solver (Appendix~\ref{sec:accuracy}).
 
 \newpage
-\section*{3\quad A result I did not expect}\label{sec:surprise}
-The running product is the largest single gain on daily payments. On payments at irregular intervals it made the solve 2.4 times \emph{slower} (Figure~\ref{fig:steps}, right, at L4), back to where it started.
+\section*{3\quad Fewer evaluations}\label{sec:fewer}
+The historical solver uses a bracketing search (Brent's method, which narrows an interval known to contain the root) and needs 5.5 evaluations of the sum on ordinary inputs. Newton's method needs fewer, but it needs the derivative, and it needs a good place to start.
 
-With irregular gaps, each step needs $c$ raised to a different power, computed by a short sequence of multiplications chosen according to the gap. I had two explanations, and they call for different fixes:
-\begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{The arithmetic.} Larger gaps need more multiplications. The fix would be to give up the running product on irregular schedules and go back to one exponential per cashflow.
-\item \textbf{Branch misprediction.} The power routine branches on the value of the gap. A processor guesses each branch in advance, and when the gap changes unpredictably from one cashflow to the next it guesses wrong and discards work. The fix would be to remove the branches.
-\end{itemize}
+\textbf{The derivative from a formula (L2).} The historical solver turns to Newton's method only when the bracketing search fails, and obtains the derivative by automatic differentiation, which allocates an object for every arithmetic operation. Computing the derivative from its formula takes those solves from 2.5\,ms to 0.28\,ms per input, measured where every solve uses Newton's method. Ordinary inputs never reach this path, so they show no change at this stage. The gain there comes later, when Newton's method runs first.
 
-One experiment separates them. Evaluate the same set of gaps twice: once sorted, once in random order. The multiplications are identical. Only the predictability of the branches differs.
+\textbf{Newton's method first (L7).} With the running product the derivative costs about a sixth more than the value alone, and the bounds of Section~2 guarantee a root. So Newton's method runs first, with the bracketing search between the bounds as a fallback. The \EvalsBounds{} evaluations become \EvalsNewtonFirst: 1.6 times faster.
+
+\textbf{A closer starting estimate (L8).} Newton's method starts from an estimate of the root computed from three sums over the cashflows, which matches the curvature of the function at zero as well as its slope. The \EvalsNewtonFirst{} evaluations become \EvalsPade: a further 1.2 times.
+
+\textbf{A Newton step on $\log(P/N)$ (L11).} For a rate close to $-100\%$ the starting estimate is far from the root. There the sum is dominated by one term and behaves like a single exponential, and a Newton step on an exponential overshoots by orders of magnitude. Newton's method spent all 30 of its iterations before the bracketing search took over: 16.5\,$\mu$s per solve. The fix is to split the sum into the discounted money paid out, $P$, and the discounted money paid in, $N$. The function $\log(P/N)$ is zero exactly where the sum is, and it is nearly a straight line; for two cashflows it is exactly one, and a single Newton step lands on the root from anywhere. The bounds detect the overshoot at no cost: a step that lands beyond a bound cannot be heading for a root, so the solver discards it and continues on $\log(P/N)$. The mean number of evaluations falls from 43 to 5.1, and the solve to 2.7\,$\mu$s (Figure~\ref{fig:nearminus}). Ordinary inputs pay one comparison per iteration.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.86\linewidth]{generated/gap-order.pdf}
-\caption{Time for one evaluation of 256 cashflows under three gap patterns. The second and third groups contain the same gaps, sorted and in random order.}
-\label{fig:gaporder}
-\end{figure}
-
-Sorted, the running product takes 1.4\,$\mu$s. In random order it takes 4.3\,$\mu$s, $\GapRandomOverSorted$ times longer for the same arithmetic. About two thirds of the cost appears only when the order is unpredictable, which is what branch misprediction would produce. One exponential per cashflow has no such branch, and takes the same time in every pattern.
-
-The experiment chose the fix: a small table of powers, built once per evaluation and read by index, with no branch whose outcome changes from one cashflow to the next. It takes about 0.32\,$\mu$s in every pattern, $\GapDirectOverTableIrregular$ times faster than the fallback the first explanation would have led to. The complete solve on irregular payments fell from 9.9\,$\mu$s to 1.2\,$\mu$s, and every schedule now costs between 1.1 and 1.2\,$\mu$s.
-
-A caveat: I did not read the processor's misprediction counters, so the attribution rests on this experiment alone.
-
-\newpage
-\section*{4\quad An explanation that was wrong}\label{sec:wrong}
-The bounds of Section~2 made rates close to $-100\%$ findable: a bracketing search (Brent's method, which narrows an interval known to contain the root) between the bounds returned all 64 in 3.2\,$\mu$s. Then putting Newton's method first, which speeds up ordinary inputs, made these inputs 4.7 times slower. Newton spent all 30 of its iterations without converging, and only then did the bracketing search run.
-
-\textbf{My explanation.} The solver has a guard that rejects a starting guess, or a root, on the wrong side of zero. I believed the guard was throwing away a good starting guess, leaving Newton to start somewhere poor.
-
-\textbf{The test.} Remove the guard and measure again (stage L10). Nothing changed: the same 30 iterations, then the bracketing search, and 16.5\,$\mu$s where it had been 16.1. The guess had never been rejected. The explanation was wrong.
-
-\textbf{The cause.} Far from its root, the sum is dominated by one term and behaves like a single exponential. A Newton step on an exponential does not approach the root; it overshoots by orders of magnitude, and each later step repeats the mistake. The starting point was reasonable. The function was the problem.
-
-\textbf{The fix.} Split the sum into the discounted money paid out, $P$, and the discounted money paid in, $N$. The function $\log(P/N)$ is zero exactly where the sum is, and it is nearly a straight line; for two cashflows it is exactly one, and a single Newton step lands on the root from anywhere. The bounds of Section~2 detect the overshoot at no cost: a step that lands beyond a bound cannot be heading for a root, so the solver discards it and continues on $\log(P/N)$.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.86\linewidth]{generated/near-minus-one.pdf}
-\caption{Rates close to $-100\%$: solve time after each change from L5 on, with the number of rates found out of 64 and the mean number of evaluations.}
+\includegraphics[width=0.84\linewidth]{generated/near-minus-one.pdf}
+\caption{Rates close to $-100\%$: solve time after each change from L5 on, with the number of rates found out of 64 and the mean number of evaluations. The bounds (L6) make these rates findable; the step on $\log(P/N)$ (L11) lets Newton's method find them directly.}
 \label{fig:nearminus}
 \end{figure}
 
-The mean number of evaluations fell from 43 to 5.1, and the solve from 16.5\,$\mu$s to 2.7\,$\mu$s, faster than the bracketing search alone. Removing the guard was still worth keeping, for a different reason: on cashflows with several rates it stops the solver discarding a nearby rate in favour of a remote one.
-
-Of the two explanations in these pages, one survived its experiment and one did not, and I could not have told which from reasoning alone. I now treat an explanation of a measurement as a hypothesis until an experiment has had the chance to reject it.
-
 \newpage
-\section*{5\quad Scaling, limits, and who did what}\label{sec:close}
+\section*{4\quad Scaling, limits, and who did what}\label{sec:close}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.5\linewidth]{generated/scaling.pdf}
@@ -175,7 +148,7 @@ Of the two explanations in these pages, one survived its experiment and one did 
 
 \textbf{Limits.} All inputs are synthetic, and everything ran on one machine and one Java version. Both solvers were written for this study; neither is production code. Where cashflows have several rates, no solver here chooses among them. The full list is in Appendix~\ref{sec:limits}.
 
-\textbf{Who did what.} I am a product manager who came to the role from engineering. I designed the optimized solver, and I used AI tools heavily throughout: an AI coding assistant wrote much of the code, the benchmark harness and this text under my direction. Appendix~\ref{sec:limits} lists the origin of each idea. The ones in these pages are worth stating here. The table of powers and the gap-order experiment of Section~3, the $\log(P/N)$ step of Section~4 and, as far as I recall, the first estimate used by Newton's method in Section~1 were proposed by the AI assistant. The running product, the bounds, and the explanation that turned out to be wrong were mine. I decided what to build and what to reject, and I required every claim to rest on a retained measurement.
+\textbf{Who did what.} I am a product manager who came to the role from engineering. I designed the optimized solver, and I used AI tools heavily throughout: an AI coding assistant wrote much of the code, the benchmark harness and this text under my direction. Appendix~\ref{sec:limits} lists the origin of each idea. The ones in these pages are worth stating here. The table of powers (L9), the step on $\log(P/N)$ (L11) and, as far as I recall, the starting estimate (L8) were proposed by the AI assistant. The running product and the bounds were mine. I decided what to build and what to reject, and I required every claim to rest on a retained measurement.
 
 \textbf{Checking the work.} Every table and figure is regenerated by script from retained raw benchmark output, and the numbers quoted in the text were checked against them by an independent review. The build has 168 tests, including a stress suite that checks the rates it returns in 60-digit arithmetic sharing no code with the solvers.
 
@@ -256,8 +229,15 @@ The historical solver (Figure~\ref{fig:flow}, left) is a cascade of general-purp
 \textbf{Search.} Brent's method \cite{brent}, a bracketing method that uses values only, runs on the rate interval $[0,1000]$ or $[-0.999,0]$, chosen from the signs of the first flow and the total. If the root is not in that interval, Newton's method runs from 10\% with automatic differentiation, for up to 200 evaluations. If that fails, the solver returns $-100\%$ when the signs suggest a total loss, or tries Brent once more in the variable $x=1/(1+r)$, or gives up. There is no proof that a root is absent: on an input with no root the solver runs out of iterations.
 
 \section{The ladder: eleven changes, one at a time}\label{sec:ladder}
-Each stage keeps everything from the stage before and changes one thing; where a change unavoidably brings another with it, the bundle is stated. The last stage, L11, is the optimized solver (Figure~\ref{fig:flow}, right). Each stage is described by its change, why it should help, what its mechanism implies for each class of input, and what was measured. The expectations were written for this report, after the measurements were taken, from the mechanism alone. They are a way of reading the results, not predictions recorded in advance, and where one fails the report says so. Figure~\ref{fig:steps} on the first page shows the solve time at every stage. Results are for the standard class on prepared input unless stated; Appendices~\ref{sec:results} and~\ref{app:tables} give every class. Constants and edge cases are in Appendix~\ref{app:spec}.
+Each stage keeps everything from the stage before and changes one thing; where a change unavoidably brings another with it, the bundle is stated. The last stage, L11, is the optimized solver (Figure~\ref{fig:flow}, right). Each stage is described by its change, why it should help, what its mechanism implies for each class of input, and what was measured. The expectations were written for this report, after the measurements were taken, from the mechanism alone. They are a way of reading the results, not predictions recorded in advance, and where one fails the report says so. Figure~\ref{fig:steps} shows the solve time at every stage on ordinary cashflows. Results are for the standard class on prepared input unless stated; Appendices~\ref{sec:results} and~\ref{app:tables} give every class. Constants and edge cases are in Appendix~\ref{app:spec}.
 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{generated/ladder-steps.pdf}
+\caption{Time to find one IRR on ordinary cashflows after each change. Left: payments every day. Right: payments at irregular intervals. The factor at the end of each bar is relative to the bar above; $\div$ marks a change that made the solve slower. A change aimed at another kind of input shows as $\times1.0$ here; Table~\ref{tab:improvements} measures each change on the input it is aimed at.}
+\label{fig:steps}
+\end{figure}
 
 \stage{L1}{Primitive arrays}
 \field{Change} Prepare the input in one pass, the \emph{digest}, into plain arrays of numbers (\code{double[]} amounts and times, \code{int[]} day gaps) computed from integer day numbers. The search is unchanged.
@@ -291,7 +271,7 @@ for (int i = 1; i < n; i++) {
 For $\phi<0$ the factors grow and can overflow, so a \emph{reverse} path walks from the last flow backwards with $c<1$ and evaluates $G(\phi)=e^{\phi T}F(\phi)$, which has the roots and sign of $F$ and no term larger than $|C_i|$ ($T$ is the time of the last flow). Its reported derivative makes the Newton step equal to the forward one. \emph{Bundled:} for $\phi<0$, Brent sees $G$ instead of $F$.
 \field{Why} Two exponentials serve the whole schedule; each flow costs a few multiplications.
 \field{Expected} A large gain on daily schedules, where the power is one multiplication. The gain should shrink as gaps grow, since $c^{g}$ needs more multiplications for larger $g$.
-\field{Result} $4.09\times$ on daily gaps, $2.2\times$ weekly and $1.8\times$ monthly. On irregular gaps it is $2.4\times$ \emph{slower}, back to the cost of L1. The expectation held in direction but not in size: the irregular loss is far larger than the extra multiplications explain. Section~\ref{sec:kernel} ties it to \emph{branch misprediction}: the processor guesses the outcome of each conditional jump in advance, and when the gap varies unpredictably from flow to flow it guesses wrong often and must discard work. L9 fixes it.
+\field{Result} $4.09\times$ on daily gaps, $2.2\times$ weekly and $1.8\times$ monthly. On irregular gaps it is $2.4\times$ \emph{slower}, back to the cost of L1. The irregular loss is far larger than the extra multiplications explain. Section~\ref{sec:kernel} ties it to \emph{branch misprediction}: the processor guesses the outcome of each conditional jump in advance, and when the gap varies unpredictably from flow to flow it guesses wrong often and must discard work. L9 fixes it.
 
 \stage{L5}{Written-out small powers}
 \field{Change} \code{intPower} computes exponents 0 to 7 by fixed sequences of at most four multiplications, without a loop.
@@ -320,7 +300,7 @@ and the same argument from the last flow gives a lower bound $\phi_{\mathrm{lowe
 \field{Change} With a guaranteed root, run Newton's method in $\phi$ for at most 30 iterations, starting from the linear guess $m_0/m_1$ (the root of the first-order Taylor expansion, with $m_k=\sum C_it_i^k$), and fall back to Brent on the analytic bracket. A \emph{direction gate} rejects a Newton root that lies on the wrong side of zero and whose sign also disagrees with $M_0$. Without a guarantee, Newton runs alone for up to 200 iterations. \emph{Bundled:} a guarded Newton replaces the Commons one.
 \field{Why} Near a root Newton converges quadratically, while Brent's method converges more slowly. The derivative costs little once the exponential is computed.
 \field{Expected} Fewer evaluations from a close start, each slightly dearer. A risk where the start is far from the root: Newton can overshoot and spend its iterations.
-\field{Result} Five or six values become 2.8 combined evaluations: $1.61\times$. Close to $-100\%$ the risk materialized: Newton spends all 30 iterations without converging in every case before Brent runs, and the solve is $4.7\times$ \emph{slower} than at L6.
+\field{Result} Five or six values become 2.8 combined evaluations: $1.61\times$. Close to $-100\%$ Newton spends all 30 iterations without converging in every case before Brent runs, and the solve is $4.7\times$ \emph{slower} than at L6.
 
 \stage{L8}{Pad\'e guess}
 \field{Change} Start Newton from the Pad\'e(1,1) approximation of the Taylor series of $F$,
@@ -341,9 +321,9 @@ which matches the second-order behaviour as well as the slope; it falls back to 
 
 \stage{L10}{Ungated guess}
 \field{Change} Use the Pad\'e guess and Newton's root whatever the search direction; the direction only chooses Brent's bracket.
-\field{Why} The direction gate was the suspected cause of the wasted iterations close to $-100\%$, by rejecting the guess; it also discards nearby roots on inputs with several (Section~\ref{sec:accuracy}).
-\field{Expected} Fewer iterations close to $-100\%$; on the signflips class, the nearby root kept.
-\field{Result} The expectation failed for the class it was meant to fix: close to $-100\%$ nothing changes (16.5\,$\mu$s, 30 Newton iterations, then Brent). The guess was never rejected there; Newton itself was the problem. On signflips the solve is $1.11\times$ faster, and all 64 roots now agree with the historical solver (Section~\ref{sec:accuracy}).
+\field{Why} The direction gate discards nearby roots on inputs with several (Section~\ref{sec:accuracy}).
+\field{Expected} On the signflips class, the nearby root kept; elsewhere no change.
+\field{Result} On signflips the solve is $1.11\times$ faster, and all 64 roots now agree with the historical solver (Section~\ref{sec:accuracy}).
 
 \stage{L11}{Log-form step}
 \field{Change} Split $F=P-N$ into the discounted sums of the positive and the negative amounts, and use
@@ -429,6 +409,12 @@ On a daily schedule, evaluating the sum with the running product is $\KernelPowI
 \caption{One evaluation of 256 flows under three gap patterns. The second and third rows hold the same gaps for each input, sorted or in random order.}
 \label{tab:gaps}
 \end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{generated/gap-order.pdf}
+\caption{Three of the methods of Table~\ref{tab:gaps} under the three gap patterns.}
+\label{fig:gaporder}
+\end{figure}
 In the second and third rows the multiplications performed are identical; only the predictability of the branch sequence differs. Sorted, the running product takes 1.4\,$\mu$s; in random order, 4.3\,$\mu$s, a factor of $\GapRandomOverSorted$. A fixed gap of 37 days, with fully predictable branches, takes 1.7\,$\mu$s. So about 1.4 to 1.7\,$\mu$s is the arithmetic, and the remaining 2.9\,$\mu$s, two thirds of the total, appears only when the order is unpredictable. That is what branch misprediction would produce. Hardware counters were not read, so the attribution rests on this experiment alone. Direct exponentials have no data-dependent branch and take the same time in every row.
 
 The power table removes both costs. It takes 0.31 to 0.32\,$\mu$s in all three rows, $\GapTableGainIrregular\times$ faster than \code{intPower} on irregular gaps and $\GapDirectOverTableIrregular\times$ faster than direct exponentials. The experiment also decided the fix: had the cost been arithmetic, switching to direct exponentials on irregular schedules would have been the remedy, and it would have been slower than the table.

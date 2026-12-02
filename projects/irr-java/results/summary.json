@@ -1,4 +1,7 @@
 {
+  "EvalsBounds": 5.5,
+  "EvalsNewtonFirst": 2.765625,
+  "EvalsPade": 2.0,
   "ScalingHistoricalStandardTwo": 1.9557386368657277,
   "ScalingHistoricalStandardFour": 3.8429219695055723,
   "ScalingHistoricalStandardEight": 6.9079258041012865,

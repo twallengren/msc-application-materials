@@ -1,8 +1,8 @@
 # Report build record
 
-**Verified: 26 A4 pages (a six-page brief, then the technical appendix from page 7)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 1 December 2026. The final build has no undefined references, missing citations or overfull boxes.
+**Verified: 25 A4 pages (a five-page summary, then the technical appendix from page 6)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 2 December 2026. The final build has no undefined references, missing citations or overfull boxes.
 
-The brief gives the headline results and four short accounts (arithmetic, existence bounds, the gap-order experiment, a rejected explanation). The appendix covers the two solver designs, the twelve-stage ladder between them, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's account of who did what and the use of AI is `author-statement.tex`. Figures come from `scripts/analyze.py` (data) and `scripts/illustrations.py` (flowchart and existence sketch).
+The summary gives the headline results, a table of all eleven changes, each measured on the kind of input it is aimed at, and three short sections (cheaper arithmetic, deciding before searching, fewer evaluations). The appendix covers the two solver designs, the twelve-stage ladder between them, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's account of who did what and the use of AI is `author-statement.tex`. Figures come from `scripts/analyze.py` (data) and `scripts/illustrations.py` (flowchart and existence sketch).
 
 ## Toolchain
 

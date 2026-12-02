@@ -98,7 +98,7 @@
     <h2>A 24× faster IRR solver, one measured change at a time</h2>
     <p class="subtitle">A case study in Java 21: two solvers, eleven changes, every one timed</p>
 
-    <p>The internal rate of return (IRR) is the standard measure of how an investment performed. There is no formula for it: every IRR is found by numerical root finding, and the equation can have no root at all, or several. This study rebuilds a historical solver, assembled from general-purpose library root finders, and an optimized one. It connects them by eleven cumulative changes and times every change on seven kinds of input, so each gain or loss is traced to the change that caused it.</p>
+    <p>The internal rate of return (IRR) is the standard measure of how an investment performed. There is no formula for it: every IRR is found by numerical root finding, and the equation can have no root at all, or several. This study rebuilds a historical solver, assembled from general-purpose library root finders, and an optimized one. Eleven cumulative changes lead from the first to the second, and every one is timed.</p>
 
     <h3>Results</h3>
     <ul class="facts">
@@ -107,12 +107,27 @@
       <li><strong>It scales.</strong> Independent solves reach 11.7 million per second on 8 cores, 33 times the historical solver's throughput.</li>
     </ul>
 
-    <h3>What measuring showed</h3>
-    <ul class="facts">
-      <li>One optimization made payments at irregular intervals slower. An experiment that reorders the same payment gaps ties about two thirds of the cost to unpredictable branches, and a branch-free table of powers removes it.</li>
-      <li>One explanation for a slow case was wrong. The measurement that rejected it led to the real cause and a fix that cut 43 evaluations to 5.</li>
-    </ul>
+    <h3>The eleven changes</h3>
+    <p>Each change is aimed at one kind of input and is measured there: the stage before the change against the stage with it. A factor is given where both stages find all 64 test rates.</p>
+    <table>
+      <thead><tr><th></th><th>Change</th><th>Measured on</th><th class="num">Time, before → after</th></tr></thead>
+      <tbody>
+        <tr><td>L1</td><td>Plain arrays, filled in one pass</td><td>Reading the input from dates</td><td class="num">9.97 µs → 3.71 µs (2.7×)</td></tr>
+        <tr><td>L2</td><td>Derivative from a formula</td><td>Solves that use Newton's method</td><td class="num">2.5 ms → 277 µs</td></tr>
+        <tr><td>L3</td><td>An exponential for each power</td><td>Ordinary cashflows</td><td class="num">23.2 µs → 9.29 µs (2.5×)</td></tr>
+        <tr><td>L4</td><td>Running product</td><td>Daily payments</td><td class="num">9.29 µs → 2.27 µs (4.1×)</td></tr>
+        <tr><td>L5</td><td>Fixed sequences for small powers</td><td>Weekly payments</td><td class="num">4.18 µs → 2.14 µs (1.9×)</td></tr>
+        <tr><td>L6</td><td>Bounds on the rate</td><td>No rate exists</td><td class="num">204 µs, fails → 13 ns, proved</td></tr>
+        <tr><td></td><td></td><td>Rate close to −100%</td><td class="num">0 → 64 of 64 rates found</td></tr>
+        <tr><td>L7</td><td>Newton's method first</td><td>Ordinary cashflows</td><td class="num">2.23 µs → 1.39 µs (1.6×)</td></tr>
+        <tr><td>L8</td><td>A closer starting estimate</td><td>Ordinary cashflows</td><td class="num">1.39 µs → 1.12 µs (1.2×)</td></tr>
+        <tr><td>L9</td><td>Table of powers</td><td>Irregular payment dates</td><td class="num">9.86 µs → 1.22 µs (8.1×)</td></tr>
+        <tr><td>L10</td><td>Keep the rate Newton finds</td><td>Cashflows with several rates</td><td class="num">1.42 µs → 1.28 µs (1.1×)</td></tr>
+        <tr><td>L11</td><td>Newton step on log(P/N)</td><td>Rate close to −100%</td><td class="num">16.5 µs → 2.69 µs (6.1×)</td></tr>
+      </tbody>
+    </table>
 
+    <h3>Historical against optimized</h3>
     <table>
       <thead><tr><th>Measurement (256 daily flows unless stated)</th><th class="num">Historical</th><th class="num">Optimized</th><th class="num">Ratio</th></tr></thead>
       <tbody>
@@ -123,10 +138,10 @@
         <tr><td>Solve, from calendar dates</td><td class="num">34.4 µs</td><td class="num">5.04 µs</td><td class="num">6.8×</td></tr>
       </tbody>
     </table>
-    <p style="margin-top:12px">The report opens with a six-page brief; a technical appendix gives the method, every change and every table.</p>
+    <p style="margin-top:12px">The report opens with a five-page summary; a technical appendix gives the method, every change and every table.</p>
 
     <ul class="links">
-      <li><a href="https://github.com/twallengren/msc-application-materials/blob/main/projects/irr-java/report/report.pdf">Report (PDF): six-page brief and appendix</a></li>
+      <li><a href="https://github.com/twallengren/msc-application-materials/blob/main/projects/irr-java/report/report.pdf">Report (PDF): five-page summary and appendix</a></li>
       <li><a href="https://github.com/twallengren/msc-application-materials/tree/main/projects/irr-java">Code and README</a></li>
       <li><a href="https://github.com/twallengren/msc-application-materials/tree/main/projects/irr-java/results">Raw measurements</a></li>
     </ul>
