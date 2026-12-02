@@ -1,8 +1,8 @@
 # Report build record
 
-**Verified: 25 A4 pages (a five-page summary, then the technical appendix from page 6)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 2 December 2026. The final build has no undefined references, missing citations or overfull boxes.
+**Verified: 23 A4 pages (eight pages of report, then the appendix from page 9)**, compiled with `latexmk -pdf` and BibTeX, then rendered and inspected on 2 December 2026. The final build has no undefined references, missing citations or overfull boxes.
 
-The summary gives the headline results, a table of all eleven changes, each measured on the kind of input it is aimed at, and three short sections (cheaper arithmetic, deciding before searching, fewer evaluations). The appendix covers the two solver designs, the twelve-stage ladder between them, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's account of who did what and the use of AI is `author-statement.tex`. Figures come from `scripts/analyze.py` (data) and `scripts/illustrations.py` (flowchart and existence sketch).
+The report states the problem and the historical solver, takes the changes one at a time (cheaper evaluations, then a better search), each with its equation and measured effect, and ends with the optimized solver as a whole. The appendix covers the two solver designs, the twelve-stage ladder between them, and measurements in three layers (one NPV evaluation, preparation, complete solve) with a gap-order experiment, thread scaling, an accuracy comparison and a comparison with two open-source libraries. It uses 298 full benchmark configurations, 10,752 diagnostic rows and 2,304 library outcome rows. The author's account of who did what and the use of AI is `author-statement.tex`. Figures come from `scripts/analyze.py` (data) and `scripts/illustrations.py` (flowchart and existence sketch).
 
 ## Toolchain
 

@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Kind of input & Time per solve & Evaluations & Rates found, of 64 \\
+\midrule
+Ordinary cashflows & 26.4 $\mu$s & 5.5 & 64 \\
+Several rates possible & 49.1 $\mu$s & 6.5 & 64 \\
+Very large gain & 2.5 ms & 63.7 & 48 (failed 16) \\
+Near-total loss & 2.6 ms & 200.1 & 0 ($-$100\% fallback 64) \\
+No rate exists & 2.7 ms & 200.0 & 0 (failed 64) \\
+\bottomrule
+\end{tabular}

@@ -397,22 +397,30 @@ def evs(family,stage):return evals(lad('prepared',family,stage))
 if not SMOKE:
     dom_a,dom_b=lad('prepared','dominance','SMALL_POWERS'),lad('prepared','dominance','ANALYTIC_BOUNDS')
     body=[
-     f"L1 & Plain arrays, filled in one pass & Reading the input from dates & {short(prep_h)} $\\to$ {short(prep_d)} ({prep_h['ns']/prep_d['ns']:.1f}$\\times$)",
-     f"L2 & Derivative from a formula & Solves that use Newton's method & {step('extreme-positive','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE')}",
-     f"L3 & An exponential for each power & Ordinary cashflows & {step('standard','ANALYTIC_DERIVATIVE','PHI_DIRECT')}",
+     f"L1 & Plain arrays, filled in one pass & Reading the input & {short(prep_h)} $\\to$ {short(prep_d)} ({prep_h['ns']/prep_d['ns']:.1f}$\\times$)",
+     f"L2 & Derivative from a formula & Very large gain & {step('extreme-positive','PRIMITIVE_ARRAYS','ANALYTIC_DERIVATIVE')}",
+     f"L3 & Logarithmic coordinate & Ordinary cashflows & {step('standard','ANALYTIC_DERIVATIVE','PHI_DIRECT')}",
      f"L4 & Running product & Daily payments & {step('standard','PHI_DIRECT','INCREMENTAL')}",
      f"L5 & Fixed sequences for small powers & Weekly payments & {step('standard','INCREMENTAL','SMALL_POWERS',frequency='WEEKLY')}",
-     f"L6 & Bounds on the rate & No rate exists & {short(dom_a)}, fails $\\to$ {short(dom_b)}, proved",
-     f" & & Rate close to $-100\\%$ & {nroots('extreme-negative','SMALL_POWERS')} $\\to$ {nroots('extreme-negative','ANALYTIC_BOUNDS')} of 64 rates found",
+     f"L6 & Bounds on the root & No rate exists & {short(dom_a)}, fails $\\to$ {short(dom_b)}, proved",
+     f" & & Near-total loss & {nroots('extreme-negative','SMALL_POWERS')} $\\to$ {nroots('extreme-negative','ANALYTIC_BOUNDS')} of 64 rates found",
      f"L7 & Newton's method first & Ordinary cashflows & {step('standard','ANALYTIC_BOUNDS','NEWTON_FIRST')}",
-     f"L8 & A closer starting estimate & Ordinary cashflows & {step('standard','NEWTON_FIRST','PADE_GUESS')}",
+     f"L8 & Pad\\'e starting point & Ordinary cashflows & {step('standard','NEWTON_FIRST','PADE_GUESS')}",
      f"L9 & Table of powers & Irregular payment dates & {step('standard','PADE_GUESS','POWER_TABLE',frequency='IRREGULAR')}",
-     f"L10 & Keep the rate Newton finds & Cashflows with several rates & {step('signflips','POWER_TABLE','TRUSTED_GUESS')}",
-     f"L11 & Newton step on $\\log(P/N)$ & Rate close to $-100\\%$ & {step('extreme-negative','TRUSTED_GUESS',LAST)}"]
-    table('improvements.tex','@{}llll@{}','& Change & Measured on & Time, before $\\to$ after',body)
+     f"L10 & Keep the root Newton finds & Several rates possible & {step('signflips','POWER_TABLE','TRUSTED_GUESS')}",
+     f"L11 & Newton step on $\\log(P/N)$ & Near-total loss & {step('extreme-negative','TRUSTED_GUESS',LAST)}"]
+    table('improvements.tex','@{}llll@{}','Stage & Change & Measured on & Time, before $\\to$ after',body)
     macro('EvalsBounds',evs('standard','ANALYTIC_BOUNDS'),'mean evaluations per solve, standard, L6',1)
     macro('EvalsNewtonFirst',evs('standard','NEWTON_FIRST'),'mean evaluations per solve, standard, L7',1)
     macro('EvalsPade',evs('standard','PADE_GUESS'),'mean evaluations per solve, standard, L8',1)
+# ---------- 8b'''. baseline table (Section 2): the historical solver on each kind of input ----------
+if not SMOKE:
+    body=[]
+    for label,family in (('Ordinary cashflows','standard'),('Several rates possible','signflips'),('Very large gain','extreme-positive'),
+                         ('Near-total loss','extreme-negative'),('No rate exists','dominance')):
+        r=lad('prepared',family,'HISTORICAL');cs=rows_for(r)
+        body.append(f"{label} & {short(r)} & {evals(r):.1f} & {outcome_cell(cs)}")
+    table('baseline.tex','@{}lrrl@{}','Kind of input & Time per solve & Evaluations & Rates found, of 64',body)
 # ---------- 8c. library comparison: our solvers against org.decampo:xirr and Apache POI Irr ----------
 def libkey(amounts,family,frequency,solver):
     return dict(configuration=BASE,seed='42',amounts=amounts,family=family,frequency=frequency,solver=solver)

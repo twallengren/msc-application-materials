@@ -1,6 +1,6 @@
 # Java IRR case study
 
-Two period-IRR solvers in Java 21, a historical one and an optimized one, the eleven cumulative changes that connect them, JMH benchmarks in three layers plus thread scaling, and a [report](report/report.pdf) ([LaTeX source](report/report.tex)): a five-page summary of every change, followed by a technical appendix. The [specification](approved-plan.md) fixes both designs and the measurement rules.
+Two period-IRR solvers in Java 21, a historical one and an optimized one, the eleven cumulative changes that connect them, JMH benchmarks in three layers plus thread scaling, and a [report](report/report.pdf) ([LaTeX source](report/report.tex)): eight pages that take the changes one at a time, each with its equation and measured effect, followed by an appendix of full tables. The [specification](approved-plan.md) fixes both designs and the measurement rules.
 
 ## Build and run
 

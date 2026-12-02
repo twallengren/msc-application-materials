@@ -1,18 +1,18 @@
 \begin{tabular}{@{}llll@{}}
 \toprule
-& Change & Measured on & Time, before $\to$ after \\
+Stage & Change & Measured on & Time, before $\to$ after \\
 \midrule
-L1 & Plain arrays, filled in one pass & Reading the input from dates & 9.97 $\mu$s $\to$ 3.71 $\mu$s (2.7$\times$) \\
-L2 & Derivative from a formula & Solves that use Newton's method & 2.5 ms $\to$ 277 $\mu$s \\
-L3 & An exponential for each power & Ordinary cashflows & 23.2 $\mu$s $\to$ 9.29 $\mu$s (2.5$\times$) \\
+L1 & Plain arrays, filled in one pass & Reading the input & 9.97 $\mu$s $\to$ 3.71 $\mu$s (2.7$\times$) \\
+L2 & Derivative from a formula & Very large gain & 2.5 ms $\to$ 277 $\mu$s \\
+L3 & Logarithmic coordinate & Ordinary cashflows & 23.2 $\mu$s $\to$ 9.29 $\mu$s (2.5$\times$) \\
 L4 & Running product & Daily payments & 9.29 $\mu$s $\to$ 2.27 $\mu$s (4.1$\times$) \\
 L5 & Fixed sequences for small powers & Weekly payments & 4.18 $\mu$s $\to$ 2.14 $\mu$s (1.9$\times$) \\
-L6 & Bounds on the rate & No rate exists & 204 $\mu$s, fails $\to$ 13 ns, proved \\
- & & Rate close to $-100\%$ & 0 $\to$ 64 of 64 rates found \\
+L6 & Bounds on the root & No rate exists & 204 $\mu$s, fails $\to$ 13 ns, proved \\
+ & & Near-total loss & 0 $\to$ 64 of 64 rates found \\
 L7 & Newton's method first & Ordinary cashflows & 2.23 $\mu$s $\to$ 1.39 $\mu$s (1.6$\times$) \\
-L8 & A closer starting estimate & Ordinary cashflows & 1.39 $\mu$s $\to$ 1.12 $\mu$s (1.2$\times$) \\
+L8 & Pad\'e starting point & Ordinary cashflows & 1.39 $\mu$s $\to$ 1.12 $\mu$s (1.2$\times$) \\
 L9 & Table of powers & Irregular payment dates & 9.86 $\mu$s $\to$ 1.22 $\mu$s (8.1$\times$) \\
-L10 & Keep the rate Newton finds & Cashflows with several rates & 1.42 $\mu$s $\to$ 1.28 $\mu$s (1.1$\times$) \\
-L11 & Newton step on $\log(P/N)$ & Rate close to $-100\%$ & 16.5 $\mu$s $\to$ 2.69 $\mu$s (6.1$\times$) \\
+L10 & Keep the root Newton finds & Several rates possible & 1.42 $\mu$s $\to$ 1.28 $\mu$s (1.1$\times$) \\
+L11 & Newton step on $\log(P/N)$ & Near-total loss & 16.5 $\mu$s $\to$ 2.69 $\mu$s (6.1$\times$) \\
 \bottomrule
 \end{tabular}
