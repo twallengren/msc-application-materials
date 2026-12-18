@@ -421,6 +421,16 @@ if not SMOKE:
         r=lad('prepared',family,'HISTORICAL');cs=rows_for(r)
         body.append(f"{label} & {short(r)} & {evals(r):.1f} & {outcome_cell(cs)}")
     table('baseline.tex','@{}lrrl@{}','Kind of input & Time per solve & Evaluations & Rates found, of 64',body)
+# ---------- 8b-iv. performance summary (Section 3): six benchmarks, historical against optimised ----------
+if not SMOKE:
+    def perf(label,h,o):return f"{label} & {short(h)} & {short(o)} & ${h['ns']/o['ns']:.{0 if h['ns']/o['ns']>=100 else 1}f}\\times$"
+    body=[perf('Input preparation',prep_h,prep_d),
+          perf('NPV and derivative evaluation$^1$',ksize(365,'OLD_AUTODIFF'),ksize(365,'PHI_INCREMENTAL_BOTH')),
+          perf('Standard solve',*ends('prepared','standard')),
+          perf('Wide range of roots',*ends('prepared','wide')),
+          perf('Irregular payment dates',*ends('prepared','standard',frequency='IRREGULAR')),
+          perf('End-to-end calculation',*ends('dated','standard'))]
+    table('performance.tex','@{}lrrr@{}','Benchmark & Historical & Optimised & Speedup',body)
 # ---------- 8c. library comparison: our solvers against org.decampo:xirr and Apache POI Irr ----------
 def libkey(amounts,family,frequency,solver):
     return dict(configuration=BASE,seed='42',amounts=amounts,family=family,frequency=frequency,solver=solver)

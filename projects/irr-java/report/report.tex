@@ -31,11 +31,55 @@
 {\large MSc application technical portfolio \textperiodcentered{} a case study in Java 21 \textperiodcentered{} 18 December 2026\par}
 \vspace{6pt}\hrule\vspace{8pt}
 
-\begin{quote}
-\textbf{Abstract.} The internal rate of return (IRR) of a series of dated cashflows has no closed form and is found by numerical root finding. At the company where I work it had become a bottleneck in calculating returns for large portfolios. This report reconstructs the solver that was in production then, assembled from general-purpose library root finders, and replaces it, one change at a time, with the solver I designed for the problem, which is in production now. Each change is stated as an equation and timed. On ordinary cashflows the result is 24 times faster: 1.1\,$\mu$s against 26\,$\mu$s for 256 cashflows. On hard inputs the outcome itself changes: the new solver finds rates that the original misses, and proves in 17\,ns that no rate exists where the original fails after 2.7\,ms. On 16 hardware threads it completes 11.7 million solves per second.
-\end{quote}
+\textbf{The problem.} The internal rate of return (IRR) is the standard measure of how an investment has performed. At the company where I work, calculating it had become a bottleneck for large portfolios. This report reconstructs the solver that was in production then and the solver I designed to replace it, which is in production now, and measures every change between them.
 
-\section{The problem}\label{sec:problem}
+\section{Overview}\label{sec:overview}
+Calculating the IRR requires finding the rate at which the net present value (NPV) of a series of dated cashflows equals zero. In general, this requires an iterative numerical solution.
+
+The historical solver approached this problem using general-purpose numerical methods. This investigation explores how the mathematical structure of the IRR equation can be exploited to improve computational performance and numerical reliability. It focused on two objectives:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Reducing the cost of each evaluation of the NPV function and its derivative.
+\item Reducing the number of evaluations required to find a solution.
+\end{itemize}
+Together, these changes reduced the average solve time for 256 prepared daily cashflows from 26.4\,$\mu$s to 1.11\,$\mu$s, a $23.8\times$ improvement.
+
+\section{Summary of improvements}\label{sec:summary}
+Table~\ref{tab:strategy} compares the historical solver directly with the final optimised solver. The individual changes and their incremental effects are examined in subsequent sections.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright}p{0.12\linewidth}>{\raggedright}p{0.23\linewidth}>{\raggedright}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+Component & Historical strategy & Optimised strategy & Rationale \\
+\midrule
+Data representation & Boxed floating-point values and multiple preparation passes & Primitive arrays populated in a single pass & Reduces memory allocation and improves data locality \\
+Differentiation & Automatic differentiation & Analytically derived first derivative & Eliminates unnecessary arithmetic and object allocation \\
+Search coordinate & Solve directly for $r$ & Solve for $\phi=\log(1+r)$ & Removes the finite domain boundary at $r=-1$ and simplifies differentiation \\
+Discount factors & Independent fractional exponentiation for each cashflow & Running products of integer powers of a daily discount factor, using fixed multiplication sequences and lookup tables & Exploits discrete payment dates to replace expensive fractional exponentiation with multiplication \\
+Search bounds & Predetermined search intervals & Analytically derived, cashflow-dependent bounds & Improves root coverage and permits early detection of certain cases without solutions \\
+Root-finding strategy & Brent's method followed by Newton's method & Guarded Newton's method with Brent fallback where a bracket is guaranteed & Exploits inexpensive analytical derivatives to accelerate convergence \\
+Initial estimate & Fixed Newton starting rate of 10\% & Cashflow-dependent Pad\'e approximation where applicable & Incorporates local curvature to produce a more accurate starting estimate \\
+Extreme returns & Direct evaluation of NPV throughout the search & Conditional Newton iteration on the logarithmic ratio of discounted positive and negative cashflows & Improves convergence for returns approaching $-100\%$ \\
+\bottomrule
+\end{tabular}
+\caption{The historical and optimised strategies, component by component.}
+\label{tab:strategy}
+\end{table}
+
+\section{Performance summary}\label{sec:performance}
+\begin{table}[H]
+\centering\small
+\input{generated/performance.tex}
+\caption{Historical against optimised. $^1$Measured on 365 cashflows; other benchmarks use 256 cashflows. Solve benchmarks use prepared inputs unless otherwise stated; the end-to-end calculation includes input preparation.}
+\label{tab:performance}
+\end{table}
+
+The optimised solver also demonstrated improved behaviour on challenging inputs, including returns approaching $-100\%$ and cashflow sequences for which no solution exists.
+
+The remainder of this report develops the mathematical basis for each improvement, evaluates eleven incremental implementation changes and examines their effects on performance, accuracy and convergence.
+
+\section{The IRR equation}\label{sec:problem}
 An investment is a list of cashflows $C_i$, negative for money paid in and positive for money paid out, on days $d_1\le\dots\le d_n$ counted from the first. With $D=d_n$ the length of the period and $t_i=d_i/D\in[0,1]$, the IRR is the rate $r$ over the whole period at which the cashflows discount to zero:
 \begin{equation}
  \mathrm{NPV}(r)=\sum_{i=1}^{n} C_i\,(1+r)^{-t_i}=0.
