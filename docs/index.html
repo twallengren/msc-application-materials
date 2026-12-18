@@ -114,11 +114,13 @@
     <p>The accompanying Java study reconstructs this investigation through eleven incremental changes, benchmarking each individually.</p>
 
     <h3>The results</h3>
+    <p>Java benchmark results, measured on the study's reconstructed implementations.</p>
     <table>
       <thead><tr><th>Benchmark</th><th class="num">Original</th><th class="num">Optimised</th><th class="num">Speedup</th></tr></thead>
       <tbody>
         <tr><td>NPV and derivative</td><td class="num">55.7 µs</td><td class="num">0.46 µs</td><td class="num">121×</td></tr>
         <tr><td>Standard IRR solve</td><td class="num">26.4 µs</td><td class="num">1.11 µs</td><td class="num">23.8×</td></tr>
+        <tr><td>End-to-end, including input preparation</td><td class="num">34.4 µs</td><td class="num">5.04 µs</td><td class="num">6.8×</td></tr>
         <tr><td>Wide range of roots</td><td class="num">70.2 µs</td><td class="num">1.44 µs</td><td class="num">48.6×</td></tr>
         <tr><td>Irregular cashflows</td><td class="num">26.1 µs</td><td class="num">1.23 µs</td><td class="num">21.2×</td></tr>
       </tbody>
