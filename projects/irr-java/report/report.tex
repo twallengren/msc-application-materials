@@ -34,22 +34,28 @@
 \textbf{The problem.} The internal rate of return (IRR) is the standard measure of how an investment has performed. At the company where I work, calculating it had become a bottleneck for large portfolios. This report reconstructs the solver that was in production then and the solver I designed to replace it, which is in production now, and measures every change between them.
 
 \section{Overview}\label{sec:overview}
-Calculating the IRR requires finding the rate at which the net present value (NPV) of a series of dated cashflows equals zero. In general, this requires an iterative numerical solution.
+Calculating the IRR requires finding the rate $r$ at which the net present value (NPV) of a series of dated cashflows equals zero. For cashflows $C_i$, negative for money paid in and positive for money paid out, at times $t_i$:
+\begin{equation}
+ \mathrm{NPV}(r)=\sum_{i=1}^{n} C_i\,(1+r)^{-t_i}=0.
+ \label{eq:rate}
+\end{equation}
+This equation has no closed-form solution for $r$, so calculating an IRR is a root-finding problem, solved by iteration.
 
 The historical solver approached this problem using general-purpose numerical methods. This investigation explores how the mathematical structure of the IRR equation can be exploited to improve computational performance and numerical reliability. It focused on two objectives:
-\begin{itemize}\setlength{\itemsep}{1pt}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}\setlength{\parskip}{0pt}
 \item Reducing the cost of each evaluation of the NPV function and its derivative.
 \item Reducing the number of evaluations required to find a solution.
 \end{itemize}
 Together, these changes reduced the average solve time for 256 prepared daily cashflows from 26.4\,$\mu$s to 1.11\,$\mu$s, a $23.8\times$ improvement.
 
+\enlargethispage{2\baselineskip}
 \section{Summary of improvements}\label{sec:summary}
 Table~\ref{tab:strategy} compares the historical solver directly with the final optimised solver. The individual changes and their incremental effects are examined in subsequent sections.
 
 \begin{table}[H]
 \centering\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright}p{0.12\linewidth}>{\raggedright}p{0.23\linewidth}>{\raggedright}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright}p{0.12\linewidth}>{\raggedright}p{0.23\linewidth}>{\raggedright}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
 \toprule
 Component & Historical strategy & Optimised strategy & Rationale \\
 \midrule
@@ -80,11 +86,8 @@ The optimised solver also demonstrated improved behaviour on challenging inputs,
 The remainder of this report develops the mathematical basis for each improvement, evaluates eleven incremental implementation changes and examines their effects on performance, accuracy and convergence.
 
 \section{The IRR equation}\label{sec:problem}
-An investment is a list of cashflows $C_i$, negative for money paid in and positive for money paid out, on days $d_1\le\dots\le d_n$ counted from the first. With $D=d_n$ the length of the period and $t_i=d_i/D\in[0,1]$, the IRR is the rate $r$ over the whole period at which the cashflows discount to zero:
-\begin{equation}
- \mathrm{NPV}(r)=\sum_{i=1}^{n} C_i\,(1+r)^{-t_i}=0.
- \label{eq:rate}
-\end{equation}
+In Equation~\eqref{eq:rate} the cashflows fall on days $d_1\le\dots\le d_n$ counted from the first. With $D=d_n$ the length of the period, the times are $t_i=d_i/D\in[0,1]$, and $r$ is the rate over the whole period.
+
 Three properties of Equation~\eqref{eq:rate} drive everything that follows.
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \textbf{It has no closed-form solution}, so $r$ is found by iteration. If a solve takes $E$ evaluations of the sum, each costing $T_{\mathrm{eval}}$, then
