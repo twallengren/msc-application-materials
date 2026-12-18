@@ -282,7 +282,7 @@ for f,label in SCHEDULES[1:]:
     if got:schedule_pairs[label]=got
 for cfg in ('n16','n4096'):
     if cfg!=BASE:opt(f'Prepared, standard, {cfg}','prepared','standard',configuration=cfg)
-table('overall.tex','lrrrr',r'Configuration & Historical ($\mu$s) & Optimized ($\mu$s) & Ratio [envelope] & Roots of 64, H / O',body)
+table('overall.tex','lrrrr',r'Configuration & Historical ($\mu$s) & Optimised ($\mu$s) & Ratio [envelope] & Roots of 64, H / O',body)
 
 # ---------- 7b. headline: a few configurations in plain words, mean times only ----------
 def short(r):
@@ -334,7 +334,7 @@ for t,name in SCALING_FILES.items():
         if not SMOKE:assert item['forks']==3 and len(m['rawData'])==3 and all(len(x)==5 for x in m['rawData']),name
         p=item['params'];assert p['configuration']==BASE and p['frequency']=='DAILY' and p['seed']=='42',p
         scaling[(t,p['family'],p['stage'])]=(float(m['score']),float(m['scoreError']),float(item['secondaryMetrics']['gc.alloc.rate.norm']['score']))
-SERIES=[('standard','HISTORICAL','Historical, standard'),('standard',LAST,'Optimized, standard'),('wide','HISTORICAL','Historical, wide'),('wide',LAST,'Optimized, wide')]
+SERIES=[('standard','HISTORICAL','Historical, standard'),('standard',LAST,'Optimised, standard'),('wide','HISTORICAL','Historical, wide'),('wide',LAST,'Optimised, wide')]
 t0=THREADS[0]
 body=[]
 for t in THREADS:
@@ -385,7 +385,7 @@ body.append(group(f'Scalability, ordinary cashflows'))
 tm_=THREADS[-1];sh,so=scaling[(tm_,'standard','HISTORICAL')][0],scaling[(tm_,'standard',LAST)][0]
 body.append(f"Solves per second, {tm_} hardware threads & {sh/1e6:.3f} million & {so/1e6:.1f} million & {so/sh:.0f}$\\times$ more")
 body.append(f"Gain over one thread & {sh/scaling[(t0,'standard','HISTORICAL')][0]:.1f}$\\times$ & {so/scaling[(t0,'standard',LAST)][0]:.1f}$\\times$ & ---")
-table('summary.tex','@{}p{0.4\\linewidth}rrl@{}',r'Measure (256 flows unless stated) & Historical & Optimized & Change',body)
+table('summary.tex','@{}p{0.4\\linewidth}rrl@{}',r'Measure (256 flows unless stated) & Historical & Optimised & Change',body)
 # ---------- 8b''. improvements table (brief, page 1): every change on the input it is aimed at ----------
 # A ratio is printed only when both stages return all 64 roots; otherwise the two times stand alone.
 def step(family,before,after,**over):
@@ -432,7 +432,7 @@ if have('LibraryBench.solve',**libkey('NORMALIZED','standard','DAILY','OPTIMIZED
         for family in ('standard','wide'):
             for f,label in SCHEDULES:
                 if f not in ('DAILY','IRREGULAR'):continue
-                cell=f'{amounts.capitalize()}, {fam(family)}, {label.lower()}';tag=amounts.capitalize()+CAMEL[family]+label
+                cell=f"{amounts.capitalize().replace('Normalized','Normalised')}, {fam(family)}, {label.lower()}";tag=amounts.capitalize()+CAMEL[family]+label
                 cells=[];agree=[];ret=[];r={}
                 for solver in LIB_SOLVERS:
                     key=(amounts,family,f,solver)
@@ -450,7 +450,7 @@ if have('LibraryBench.solve',**libkey('NORMALIZED','standard','DAILY','OPTIMIZED
                 for solver,den,name in (('XIRR','OPTIMIZED','XirrOptimized'),('POI_IRR_ZERO_GUESS','OPTIMIZED','PoiZeroOptimized'),('POI_IRR_ZERO_GUESS','OPTIMIZED_PREPARED','PoiZeroPrepared')):
                     if full(solver) and full(den):
                         lib_ratios.append((f'Library{name}{tag}',r[solver],r[den],f'library time ratio {solver}/{den}, {cell} (64/64 agreeing roots both sides)'))
-    table('library.tex','lrrrrrrr',r'Amounts, class, schedule & Historical ($\mu$s) & Optimized, dated ($\mu$s) & Optimized, prepared ($\mu$s) & XIRR ($\mu$s) & POI IRR ($\mu$s) & POI IRR, guess 0 ($\mu$s) & Agreeing roots/64 (same order)',body)
+    table('library.tex','lrrrrrrr',r'Amounts, class, schedule & Historical ($\mu$s) & Optimised, dated ($\mu$s) & Optimised, prepared ($\mu$s) & XIRR ($\mu$s) & POI IRR ($\mu$s) & POI IRR, guess 0 ($\mu$s) & Agreeing roots/64 (same order)',body)
     table('library-outcomes.tex','lrrrr',r'Amounts, class, schedule & Roots returned/64 (solver order of the times table) & XIRR max $|\Delta\phi|$ & XIRR mean iterations & XIRR max iterations',obody)
 elif not SMOKE:raise SystemExit('Missing library records')
 
@@ -527,7 +527,7 @@ if not SMOKE:
                 if have('LibraryBench.solve',**libkey(*key)):cells.append(t3(libr(*key)));agree.append(str(lib_agreeing(*key)))
                 else:cells.append('---');agree.append('---')
             body.append(f"{fam(family).capitalize()}, {label.lower()} & "+' & '.join(cells)+' & '+'/'.join(agree))
-    table('library-short.tex','lrrrrrrr',r'Class, schedule & Historical & Optimized, dated & Optimized, prepared & XIRR & POI IRR & POI IRR, guess 0 & Agreeing roots/64 (same order)',body)
+    table('library-short.tex','lrrrrrrr',r'Class, schedule & Historical & Optimised, dated & Optimised, prepared & XIRR & POI IRR & POI IRR, guess 0 & Agreeing roots/64 (same order)',body)
 
     MECH=['Historical','Primitive arrays','Analytic derivative','Exp in $\\phi$','Running product','Small powers','Analytic bounds','Newton first',
           'Padé guess','Power table','Ungated guess','Log-form step']

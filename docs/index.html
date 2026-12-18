@@ -96,27 +96,37 @@
   <section class="project" id="irr">
     <span class="status done">Complete</span>
     <h2>A 24× faster IRR solver, one measured change at a time</h2>
-    <p class="subtitle">A case study in Java 21: eleven changes, each stated as an equation and timed</p>
+    <p class="subtitle">Numerical optimisation · Root finding · Java 21</p>
 
-    <p>The internal rate of return (IRR) of a series of dated cashflows has no closed form and is found by numerical root finding. This report starts from a solver assembled from general-purpose library root finders and replaces it, one change at a time, with a solver designed for the problem. Each change is stated as an equation and timed.</p>
+    <h3>The problem</h3>
+    <p>As the portfolio analytics platform I work on began supporting increasingly large portfolios, investment return calculations emerged as a significant computational bottleneck.</p>
+    <p>I was asked whether the precomputation strategy used for time-weighted returns could be extended to internal rate of return (IRR). I demonstrated why the IRRs of individual investments alone are insufficient to reconstruct the portfolio-level IRR.</p>
+    <p>That left me with a different question. If we couldn't avoid solving the equation, how much faster could we solve it?</p>
+
+    <h3>The investigation</h3>
+    <p>I began investigating the mathematical structure of the underlying net present value equation, identifying opportunities to simplify its numerical evaluation and improve convergence. These included:</p>
     <ul class="facts">
-      <li><strong>24 times faster on ordinary cashflows:</strong> 1.1 µs against 26 µs for 256 cashflows.</li>
-      <li><strong>Different outcomes on hard inputs:</strong> the new solver finds rates that the original misses, and proves in 17 ns that no rate exists where the original fails after 2.7 ms.</li>
-      <li><strong>It scales:</strong> 11.7 million solves per second on 16 hardware threads.</li>
+      <li>A logarithmic transformation of the search space.</li>
+      <li>Exploiting discrete payment dates to reduce exponentiation costs.</li>
+      <li>Deriving analytical bounds and improved initial estimates.</li>
+      <li>Designing a problem-specific root-finding strategy.</li>
     </ul>
+    <p>The accompanying Java study reconstructs this investigation through eleven incremental changes, benchmarking each individually.</p>
 
-    <h3>Historical against optimized</h3>
+    <h3>The results</h3>
     <table>
-      <thead><tr><th>Measurement (256 daily flows unless stated)</th><th class="num">Historical</th><th class="num">Optimized</th><th class="num">Ratio</th></tr></thead>
+      <thead><tr><th>Benchmark</th><th class="num">Original</th><th class="num">Optimised</th><th class="num">Speedup</th></tr></thead>
       <tbody>
-        <tr><td>One NPV value and derivative, 365 flows</td><td class="num">55.7 µs</td><td class="num">0.46 µs</td><td class="num">121×</td></tr>
-        <tr><td>Solve, prepared input</td><td class="num">26.4 µs</td><td class="num">1.11 µs</td><td class="num">23.8×</td></tr>
-        <tr><td>Solve, wide range of roots</td><td class="num">70.2 µs</td><td class="num">1.44 µs</td><td class="num">48.6×</td></tr>
-        <tr><td>Solve, irregular gaps</td><td class="num">26.1 µs</td><td class="num">1.23 µs</td><td class="num">21.2×</td></tr>
-        <tr><td>Solve, from calendar dates</td><td class="num">34.4 µs</td><td class="num">5.04 µs</td><td class="num">6.8×</td></tr>
+        <tr><td>NPV and derivative</td><td class="num">55.7 µs</td><td class="num">0.46 µs</td><td class="num">121×</td></tr>
+        <tr><td>Standard IRR solve</td><td class="num">26.4 µs</td><td class="num">1.11 µs</td><td class="num">23.8×</td></tr>
+        <tr><td>Wide range of roots</td><td class="num">70.2 µs</td><td class="num">1.44 µs</td><td class="num">48.6×</td></tr>
+        <tr><td>Irregular cashflows</td><td class="num">26.1 µs</td><td class="num">1.23 µs</td><td class="num">21.2×</td></tr>
       </tbody>
     </table>
-    <p style="margin-top:12px">The report is eight pages: the problem, the original solver, each change with its equation and its measured effect, and the resulting solver. An appendix holds the full tables.</p>
+
+    <h3>From theory to production</h3>
+    <p>The engineering team took this work into production, improving our ability to calculate returns across larger portfolios.</p>
+    <p>Deployment also exposed an interesting numerical problem. Some cashflow sequences admit multiple valid IRRs, meaning a change in solver strategy can produce a different, mathematically valid return. I developed a separate Python diagnostic tool to investigate these cases and explain discrepancies in reported returns.</p>
 
     <ul class="links">
       <li><a href="https://github.com/twallengren/msc-application-materials/blob/main/projects/irr-java/report/report.pdf">Report (PDF): eight pages and an appendix</a></li>

@@ -36,7 +36,7 @@ def arrow(a,sa,b,sb,label=None,lpos=None,ls='-',dx=1.0,dy=0.0,ha='left'):
         ax.text(mx,my,label,fontsize=6.8,style='italic',ha=ha,va='center',bbox=dict(fc='white',ec='none',pad=.8))
 
 ax.text(21,97.5,'Historical (L0)',ha='center',fontsize=10,fontweight='bold')
-ax.text(74,97.5,'Optimized (L11)',ha='center',fontsize=10,fontweight='bold')
+ax.text(74,97.5,'Optimised (L11)',ha='center',fontsize=10,fontweight='bold')
 ax.plot([48,48],[3,99],color='0.6',lw=.7,ls=':')
 
 # left column

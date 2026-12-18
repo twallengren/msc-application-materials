@@ -19,7 +19,7 @@ public record Cashflow(LocalDate date, double amount) {}
 - Flows with amount exactly zero are skipped. Same-day flows are kept as separate flows.
 - Negative amounts are contributions; positive amounts are distributions.
 - `start` and `end` are the dates of the first and last non-zero flows. The period is `D = daysBetween(start, end)` in actual calendar days. `t_i = daysBetween(start, date_i) / D`, so `t` runs from 0 to 1.
-- Rates cover the measurement period `D`. They are **not annualized**.
+- Rates cover the measurement period `D`. They are **not annualised**.
 - `totalReturn = sum(C_i)`. `firstFlow` and `lastFlow` are the amounts of the first and last non-zero flows.
 - Modified Dietz weighted flow: `W = sum(C_i * (end - date_i) / D)`. Dietz guess (a rate): `-totalReturn / W`.
 
@@ -84,7 +84,7 @@ Constants: tolerance `1e-6`, `200` evaluations, results rounded down to 6 decima
 
 Both Brent and Newton stop at 200. There is no residual acceptance, no analytic bracket, no compensated summation and no early proof that a root is absent.
 
-## 4. Optimized solver: core (through L8)
+## 4. Optimised solver: core (through L8)
 
 Package `org.example.irr`.
 
@@ -97,7 +97,7 @@ After locating the last non-zero flow, one forward pass on integer day numbers (
 - the Dietz weight from the identity `W = (endDay * sum(C) - sum(day_i * C_i)) / D`, so no second pass is needed;
 - the nearest opposing-sign day gap from each end, for the analytic bounds.
 
-Moments `m_k = sum(C_i * t_i^k)`, `k = 0, 1, 2`, are computed by a solve only when its plan needs a guess, and are not cached in the digest. Amounts are never normalized.
+Moments `m_k = sum(C_i * t_i^k)`, `k = 0, 1, 2`, are computed by a solve only when its plan needs a guess, and are not cached in the digest. Amounts are never normalised.
 
 ### 4.2 Evaluation in phi
 
@@ -174,9 +174,9 @@ phiLower = -(D / g_l) * log(S_l / |lastFlow|)         (0 if S_l <= |lastFlow|)
 
 **Newton:** converged when `|phi_next - phi| <= 1e-6`. It fails on a zero or non-finite derivative, a non-finite iterate, or a step that vanishes in rounding (`phi_next == phi` with `F != 0`). One combined value-and-derivative evaluation per iteration.
 
-## 5. Optimization ladder
+## 5. Optimisation ladder
 
-`Irr.Stage` exposes twelve cumulative stages. Each changes one thing relative to the stage before it. L0 is the historical solver and L11 the optimized solver; section 4 specifies the optimized solver's core, as reached at L8, and section 5.1 the last three stages. `SolverStrategy.HISTORICAL` is L0 and `SolverStrategy.OPTIMIZED` is L11.
+`Irr.Stage` exposes twelve cumulative stages. Each changes one thing relative to the stage before it. L0 is the historical solver and L11 the optimised solver; section 4 specifies the optimised solver's core, as reached at L8, and section 5.1 the last three stages. `SolverStrategy.HISTORICAL` is L0 and `SolverStrategy.OPTIMIZED` is L11.
 
 | Stage | Change from the previous stage |
 |---|---|
@@ -205,7 +205,7 @@ Each addresses a cost or failure measurable at L8.
 
 ## 6. Input classes
 
-Every solver comparison is reported per class, because the optimizations act on different classes. Generator: `java.util.Random`, fixed anchor date, recorded seeds; nothing is generated inside a timed method.
+Every solver comparison is reported per class, because the optimisations act on different classes. Generator: `java.util.Random`, fixed anchor date, recorded seeds; nothing is generated inside a timed method.
 
 | Class | Construction |
 |---|---|
@@ -235,9 +235,9 @@ Three layers and a scaling measurement, each on identical inputs within a compar
 1. **Kernel: one NPV evaluation.** Historical `Math.pow` value; historical automatic differentiation; phi direct; phi incremental; power table; log form; value-only and value-plus-derivative. Daily schedules with n = 100, 365, 1,000, 3,650, 10,000, plus weekly, monthly and irregular schedules. A gap-order experiment times the same calls on a fixed 37-day gap, on irregular gaps in ascending order, and on the same gaps in random order, to separate the arithmetic of an integer power from the predictability of its branches.
 2. **Preparation.** Three-pass boxed preparation against the single-pass digest.
 3. **Solve.** All twelve stages per input class on prepared input, with evaluation counts per solve; L0, L8 and L11 also on dated input (preparation included).
-4. **Thread scaling.** Throughput of independent solves on 1, 2, 4, 8 and 16 threads, each thread with its own prepared inputs, for the historical (L0) and optimized (L11) solvers.
+4. **Thread scaling.** Throughput of independent solves on 1, 2, 4, 8 and 16 threads, each thread with its own prepared inputs, for the historical (L0) and optimised (L11) solvers.
 
-Accuracy tables accompany the timings: agreement between historical and optimized (L11) roots, and outcomes where they differ.
+Accuracy tables accompany the timings: agreement between historical and optimised (L11) roots, and outcomes where they differ.
 
 Rules:
 
