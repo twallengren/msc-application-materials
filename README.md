@@ -1,8 +1,9 @@
 # MSc application materials
 
-Technical case studies supporting an MSc application. The landing page is at **https://twallengren.github.io/msc-application-materials/** (source in [`docs/`](docs/index.html)).
+Technical case studies in numerical analysis, cryptography and distributed systems, supporting an MSc application. The landing page is at **https://twallengren.github.io/msc-application-materials/** (source in [`docs/`](docs/index.html)).
 
 - **[A 24× faster IRR solver](projects/irr-java/README.md):** two IRR solvers in Java 21, a historical one and an optimised one, and the eleven cumulative changes that connect them, with correctness tests, retained JMH measurements and a [report](projects/irr-java/report/report.pdf) that states each change as an equation with its measured effect.
+- **[Concordia](https://twallengren.github.io/msc-application-materials/#concordia):** an experimental protocol for verifying a vote without identifying the voter, using blind credentials, zero-knowledge membership proofs and topic-specific nullifiers, with an optional 2-of-3 trustee reveal. The cryptographic core is in Rust, compiled to WebAssembly. It has not been externally reviewed; the source, demo, report and threat model are not yet public.
 
 Further case studies will be added as they are completed.
 
