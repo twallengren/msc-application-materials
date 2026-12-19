@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Technical Portfolio</title>
-<meta name="description" content="Technical case studies supporting an MSc application: code, tests, retained measurements and a written report for each.">
+<meta name="description" content="Technical case studies in numerical analysis, cryptography and distributed systems: motivation, design decisions, implementation and limitations.">
 <style>
   :root {
     --bg: #fbfaf7;
@@ -79,11 +79,27 @@
   }
   .status.done { color: var(--accent); border-color: var(--accent); }
   .project.planned { background: transparent; border-style: dashed; }
+  .question { font-style: italic; border-left: 3px solid var(--accent); padding-left: 12px; }
+  ol.flow { list-style: none; counter-reset: step; padding: 0; margin: 8px 0 16px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  ol.flow li { counter-increment: step; position: relative; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 10px 8px; font-size: 0.86rem; line-height: 1.45; }
+  ol.flow li::before { content: counter(step); display: inline-block; width: 1.4em; height: 1.4em;
+    margin-right: 6px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+    text-align: center; font-weight: 700; font-size: 0.8rem; line-height: 1.4em; }
+  ol.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 10px;
+    color: var(--muted); background: var(--surface); line-height: 1; }
+  ol.flow strong { font-size: 0.92rem; }
+  ol.flow .sees { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); color: var(--muted); }
+  .links span { display: inline-block; padding: 6px 12px; border-radius: 6px; border: 1px dashed var(--border);
+    color: var(--muted); font-weight: 600; font-size: 0.92rem; }
   .project.planned .subtitle { margin-bottom: 12px; }
   footer { margin-top: 48px; color: var(--muted); font-size: 0.88rem; }
   @media (max-width: 520px) {
     main { padding-top: 32px; }
     .project { padding: 20px 16px 12px; }
+    ol.flow { grid-template-columns: 1fr; }
+    ol.flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -9px; }
     h1 { font-size: 1.6rem; }
   }
 </style>
@@ -91,7 +107,7 @@
 <body>
 <main>
   <h1>Technical portfolio</h1>
-  <p class="lede">Case studies supporting an MSc application. Each one has its source code, tests, the raw output of every measurement, and a written report whose numbers are regenerated from that output.</p>
+  <p class="lede">A collection of technical investigations spanning numerical analysis, cryptography and distributed systems. Each case study explores the motivation, design decisions, implementation and limitations of a project, alongside supporting technical material.</p>
 
   <section class="project" id="irr">
     <span class="status done">Complete</span>
@@ -137,6 +153,56 @@
     </ul>
   </section>
 
+  <!-- Source repository is private and the protocol is not externally
+       reviewed; do not describe it as secure. Link targets below are
+       pending until the demo, report and threat model are public. -->
+  <section class="project" id="concordia">
+    <span class="status">Experimental</span>
+    <h2>Concordia: how do you verify a vote without identifying the voter?</h2>
+    <p class="subtitle">Applied cryptography · Distributed systems · Rust · WebAssembly</p>
+
+    <h3>The problem</h3>
+    <p>Every year, my recreational ice hockey team elects a committee to run the organisation. During one particularly contentious election, I noticed that one of the people with a vested interest in the outcome was also administering the vote.</p>
+    <p>The administrator had a spreadsheet linking every voter to their choices. The rest of us had no independent way to check the result. That raised a question that proved considerably more interesting than I expected:</p>
+    <p class="question">How can you establish that someone is entitled to vote, stop them voting twice, and verify the result, without knowing how they voted?</p>
+
+    <h3>The investigation</h3>
+    <p>I first tried a fully decentralised design in which members' devices collectively held the state of the election. Phones are intermittently connected, so reliable message propagation and eventual consistency were hard to achieve. Each iteration after that added more capable central infrastructure.</p>
+    <table>
+      <thead><tr><th>Architecture</th><th>Problem addressed</th><th>Remaining limitation</th></tr></thead>
+      <tbody>
+        <tr><td>Peer-to-peer network</td><td>Centralised control</td><td>Intermittent device availability</td></tr>
+        <tr><td>Encrypted message store</td><td>Message availability and synchronisation</td><td>Dependence on administrator devices</td></tr>
+        <tr><td>Central credential issuer</td><td>Immediate enrolment and authorisation</td><td>Concentration of trust</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px">As the server took on more responsibility, I was reintroducing the very concentration of trust that had motivated the project. The question became how much of that trust could be replaced with cryptographic guarantees.</p>
+
+    <h3>The protocol</h3>
+    <p>One ballot, from enrolment to the count:</p>
+    <ol class="flow" aria-label="The path of one ballot">
+      <li><strong>Enrol</strong><br>The member proves eligibility once. Their browser creates a secret that never leaves the device and sends only a blinded commitment to it.<span class="sees">Server sees: who enrolled</span></li>
+      <li><strong>Issue</strong><br>The server signs the commitment blind. The browser unblinds it into a credential the server has never seen.<span class="sees">Server sees: nothing new</span></li>
+      <li><strong>Vote</strong><br>The browser sends the ballot, a nullifier derived from the secret and the topic, and a zero-knowledge proof. No identity is attached.<span class="sees">Server sees: a valid member voted</span></li>
+      <li><strong>Verify</strong><br>The server checks the proof and rejects a repeated nullifier. Accepted ballots join a hash-chained public log.<span class="sees">Anyone can recount after close</span></li>
+    </ol>
+    <p>Three mechanisms carry this: <strong>blind credential issuance</strong> (BBS+ signatures), so the issuer cannot recognise the credential later; <strong>zero-knowledge membership proofs</strong>, which show a ballot came from some valid credential without saying which; and <strong>topic-specific nullifiers</strong>, which are identical for the same credential on the same vote, so a second ballot is caught without learning who cast it. The technical report carries the mathematics.</p>
+
+    <h3>Anonymity and accountability</h3>
+    <p>Anonymous feedback raises the opposite problem: a member reporting misconduct needs protection, but a channel no one can ever trace invites abuse. Concordia can optionally attach an encryption of the voter's pseudonym to each ballot, under a key split between three trustees. Any two of them, acting together after the vote closes, can reveal who enrolled one chosen ballot. No single party can. This makes anonymity conditional on trustees not colluding, and any two trustees could open any ballot, so who holds those keys becomes part of the trust model.</p>
+
+    <h3>The implementation</h3>
+    <p>The cryptographic core is written in Rust (BBS+ over BLS12-381, with Fiat–Shamir proofs and no trusted setup) and compiled to WebAssembly, so secrets are generated and used only in the browser. A TypeScript API handles issuance, verification and storage; a Telegram bot and a one-page browser demo are the two ways in.</p>
+    <p>The protocol is experimental and has not been externally reviewed. Among its known limits: the server holds the issuer key and could mint credentials to stuff ballots; it sees which pseudonym each member enrols with; and because the log publishes proofs, a voter can prove how they voted, so there is no coercion resistance.</p>
+
+    <ul class="links" id="concordia-links">
+      <li><span>Interactive demo (coming soon)</span></li>
+      <li><span>Technical report (coming soon)</span></li>
+      <li><span>Source code (coming soon)</span></li>
+      <li><span>Threat model (coming soon)</span></li>
+    </ul>
+  </section>
+
   <!-- Placeholder. Source repository is private; keep household details
        (location, addresses, host and network names, ISP) off this page. -->
   <section class="project planned" id="home-lab">
@@ -147,15 +213,6 @@
     <p>The case study will cover that rebuild, the failure tests and their retained evidence, and an open problem: intermittent network partitions on the nodes, where the current fix contains the symptom without proving the diagnosis.</p>
   </section>
 
-  <!-- Placeholder. Source repository is private and the protocol is not
-       externally reviewed; do not describe it as secure. -->
-  <section class="project planned" id="concordia">
-    <span class="status">In preparation</span>
-    <h2>Concordia: governed anonymity for group votes</h2>
-    <p class="subtitle">An experimental protocol for anonymous voting with a threshold reveal</p>
-    <p>Members of a group prove they belong to it without revealing who they are, cast one ballot each, and results stay hidden until the vote closes. Identity can be revealed only through a pre-agreed ceremony in which two of three trustees cooperate, not by a database query. Accepted ballots go into a public hash-chained log that anyone can recount after the vote closes. The cryptographic core is written in Rust and compiled to WebAssembly for the browser; a Telegram bot and a one-page browser demo are the two ways in.</p>
-    <p>The protocol is experimental and has not been externally reviewed. The case study will state its known weaknesses alongside what it does.</p>
-  </section>
 
   <footer>
     More case studies will be added as they are completed. Everything here is in the <a href="https://github.com/twallengren/msc-application-materials">repository</a>.
